@@ -413,7 +413,13 @@ export const documentService = {
 
   async relinkStorage(
     projectId: number,
-    target?: { owner?: string; repositoryName?: string; branch?: string }
+    target?: {
+      owner?: string;
+      repositoryName?: string;
+      branch?: string;
+      createNew?: boolean;
+      isPrivate?: boolean;
+    }
   ): Promise<{ success: boolean; data?: any; error?: string }> {
     try {
       const res = await fetch(apiUrl(`/projects/${projectId}/documents/storage/relink`), {

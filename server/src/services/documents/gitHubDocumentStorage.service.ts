@@ -793,5 +793,75 @@ export class GitHubDocumentStorageService {
       isPrivate: Boolean(repo.private),
     };
   }
+
+  /**
+   * Creates a new GitHub repository in the connected account and binds it as the project storage repository.
+   */
+  public static async createAndLinkRepository(
+    projectId: number,
+    projectTitle: string,
+    opts: { repositoryName: string; isPrivate?: boolean; branch?: string }
+  ) {
+    const cleanName = (opts.repositoryName || '')
+      .trim()
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!cleanName) {
+      throw new Error('A valid repository name is required.');
+    }
+
+    const { token, owner, connectionId, accountId } = await this.resolveGitHubCredentials(projectId);
+    const { data: repo } = await this.request<any>(token, '/user/repos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: cleanName,
+        description: `DevFlow Storage Repository for "${projectTitle}"`,
+        private: opts.isPrivate !== false,
+        auto_init: true,
+      }),
+    });
+
+    const branchToUse = opts.branch?.trim() || repo.default_branch || 'main';
+
+    await (prisma as any).projectStorageConnection.upsert({
+      where: { projectId },
+      update: {
+        provider: 'github',
+        providerAccountId: accountId || owner,
+        providerOwner: repo.owner?.login || owner,
+        providerRepoId: repo.id.toString(),
+        repositoryName: repo.name,
+        repositoryUrl: repo.html_url,
+        defaultBranch: branchToUse,
+        connectionStatus: 'connected',
+        lastSyncAt: new Date(),
+        providerConnectionId: connectionId || null,
+      },
+      create: {
+        projectId,
+        provider: 'github',
+        providerAccountId: accountId || owner,
+        providerOwner: repo.owner?.login || owner,
+        providerRepoId: repo.id.toString(),
+        repositoryName: repo.name,
+        repositoryUrl: repo.html_url,
+        defaultBranch: branchToUse,
+        connectionStatus: 'connected',
+        lastSyncAt: new Date(),
+        providerConnectionId: connectionId || null,
+      },
+    });
+
+    return {
+      repoId: repo.id.toString(),
+      name: repo.name,
+      fullName: repo.full_name,
+      owner: repo.owner?.login || owner,
+      webUrl: repo.html_url,
+      defaultBranch: branchToUse,
+      isPrivate: Boolean(repo.private),
+    };
+  }
 }
 

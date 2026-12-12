@@ -106,30 +106,30 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
         className="sr-only"
       />
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         {indeterminate ? (
           <motion.div
             key="indeterminate"
-            initial={{ scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.5, opacity: 0 }}
-            transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ scale: 0.7, opacity: 0 }}
+            transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="flex items-center justify-center"
             style={{ color: getAccentContrastColor(accentColor) }}
           >
-            <Minus size={iconSize} strokeWidth={3.2} />
+            <Minus size={iconSize} strokeWidth={3.4} />
           </motion.div>
         ) : checked ? (
           <motion.div
             key="checked"
-            initial={{ scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.5, opacity: 0 }}
-            transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ scale: 0.7, opacity: 0 }}
+            transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="flex items-center justify-center"
             style={{ color: getAccentContrastColor(accentColor) }}
           >
-            <Check size={iconSize} strokeWidth={3.2} />
+            <Check size={iconSize} strokeWidth={3.5} />
           </motion.div>
         ) : null}
       </AnimatePresence>

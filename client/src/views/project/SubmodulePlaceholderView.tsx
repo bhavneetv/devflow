@@ -37,6 +37,7 @@ import { TestingSettingsView } from './testing/TestingSettingsView';
 import { ReleasesView } from './releaseOps/ReleasesView';
 import { DeploymentLogsView } from './releaseOps/DeploymentLogsView';
 import { ChangelogView } from './releaseOps/ChangelogView';
+import { CustomModuleWorkspace } from '../../components/customModule/entries/CustomModuleWorkspace';
 
 export const SubmodulePlaceholderView: React.FC = () => {
   const { id, submoduleId, moduleId } = useParams<{ id: string; submoduleId?: string; moduleId?: string }>();
@@ -229,6 +230,16 @@ export const SubmodulePlaceholderView: React.FC = () => {
         </div>
       );
     }
+  }
+
+  if (submodule && submodule.type === 'custom' && !submodule.builtInKey) {
+    return (
+      <CustomModuleWorkspace
+        projectId={projectId}
+        submodule={submodule}
+        parentModule={module}
+      />
+    );
   }
 
   const displayName = isIndependent ? module?.name : submodule?.name;

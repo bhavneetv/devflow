@@ -37,11 +37,16 @@ import {
   PlusCircle,
   AlertCircle,
   Columns,
+  Sliders,
 } from 'lucide-react';
 import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { useToast } from '../../context/ToastContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { projectModuleService } from '../../services/projectModule.service';
+import { customModuleService } from '../../services/customModule.service';
+import { CustomInputsBuilderDrawer } from '../../components/customModule/builder/CustomInputsBuilderDrawer';
+import { ExistingCustomModuleSelector } from '../../components/customModule/builder/ExistingCustomModuleSelector';
+import type { CustomModuleTemplateItem } from '../../types/customModule';
 import { ModuleIconPicker, resolveModuleIcon } from '../../components/project/ModuleIconPicker';
 import {
   ProjectModule,
@@ -88,6 +93,7 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
 
   const [createSubmoduleTargetModuleId, setCreateSubmoduleTargetModuleId] = useState<number | null>(null);
   const [editingSubmodule, setEditingSubmodule] = useState<ProjectSubmodule | null>(null);
+  const [builderSubmodule, setBuilderSubmodule] = useState<ProjectSubmodule | null>(null);
   const [movingSubmodule, setMovingSubmodule] = useState<ProjectSubmodule | null>(null);
   const [deletingSubmodule, setDeletingSubmodule] = useState<ProjectSubmodule | null>(null);
   const [duplicatingSubmodule, setDuplicatingSubmodule] = useState<ProjectSubmodule | null>(null);
@@ -1169,7 +1175,7 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
                                       : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/25'
                                   )}
                                 >
-                                  {sub.type === 'built_in' ? `Built-in (${sub.builtInKey})` : 'Custom Placeholder'}
+                                  {sub.type === 'built_in' ? `Built-in (${sub.builtInKey})` : sub.type === 'composite' ? 'Composite Hub' : 'Custom Builder'}
                                 </span>
 
                                 {!sub.isVisible && (
@@ -1202,6 +1208,19 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
                                     <ArrowDown size={11} />
                                   </button>
                                 </div>
+
+                                {/* Custom Builder Quick Action */}
+                                {sub.type === 'custom' && !sub.builtInKey && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setBuilderSubmodule(sub)}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#27272A] bg-[#14161D] hover:bg-white/[0.08] text-[10.5px] font-medium text-zinc-200 transition-colors cursor-pointer mr-1"
+                                    title="Configure custom module fields & summary cards"
+                                  >
+                                    <Sliders size={11} style={{ color: accentColor }} />
+                                    <span>Builder</span>
+                                  </button>
+                                )}
 
                                 {/* Visibility Toggle */}
                                 <button
@@ -1238,6 +1257,20 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
                                         isSubLast ? "bottom-full mb-1" : "top-full mt-1"
                                       )}
                                     >
+                                      {sub.type === 'custom' && !sub.builtInKey && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setActiveSubmoduleMenuId(null);
+                                            setBuilderSubmodule(sub);
+                                          }}
+                                          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-left cursor-pointer text-white font-medium"
+                                        >
+                                          <Sliders size={12} style={{ color: accentColor }} />
+                                          <span>Custom Builder...</span>
+                                        </button>
+                                      )}
+
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -1534,6 +1567,18 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
                                                     <Pin size={11} className={sub.isPinned ? 'fill-amber-400' : ''} />
                                                   </button>
 
+                                                  {sub.type === 'custom' && !sub.builtInKey && (
+                                                    <button
+                                                      type="button"
+                                                      onClick={() => setBuilderSubmodule(sub)}
+                                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#27272A] bg-[#14161D] hover:bg-white/[0.08] text-[10px] font-medium text-zinc-200 transition-colors cursor-pointer mr-1"
+                                                      title="Configure custom fields & summary cards"
+                                                    >
+                                                      <Sliders size={10} style={{ color: accentColor }} />
+                                                      <span>Builder</span>
+                                                    </button>
+                                                  )}
+
                                                   <button
                                                     type="button"
                                                     onClick={() => handleToggleSubmoduleVisibility(sub)}
@@ -1567,6 +1612,19 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
                                                           isSubLast ? 'bottom-full mb-1' : 'top-full mt-1'
                                                         )}
                                                       >
+                                                        {sub.type === 'custom' && !sub.builtInKey && (
+                                                          <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                              setActiveSubmoduleMenuId(null);
+                                                              setBuilderSubmodule(sub);
+                                                            }}
+                                                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-left cursor-pointer text-white font-medium"
+                                                          >
+                                                            <Sliders size={12} style={{ color: accentColor }} />
+                                                            <span>Custom Builder...</span>
+                                                          </button>
+                                                        )}
                                                         <button
                                                           type="button"
                                                           onClick={() => {
@@ -1706,11 +1764,19 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
             allModules={modules}
             accentColor={accentColor}
             onClose={() => setCreateSubmoduleTargetModuleId(null)}
-            onCreated={async () => {
+            onCreated={async (createdSub, opts) => {
               setCreateSubmoduleTargetModuleId(null);
               await loadModules();
               await syncSidebar();
               toast.success('Submodule Added', 'New submodule added to module.');
+              if (
+                createdSub &&
+                createdSub.type === 'custom' &&
+                !createdSub.builtInKey &&
+                opts?.openBuilder !== false
+              ) {
+                setBuilderSubmodule(createdSub);
+              }
             }}
           />
         )}
@@ -1730,6 +1796,22 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
               await loadModules();
               await syncSidebar();
               toast.success('Submodule Updated', 'Submodule details updated.');
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ─── MODAL 5B: Dedicated Custom Inputs Builder Drawer ─────────────────── */}
+      <AnimatePresence>
+        {builderSubmodule && (
+          <CustomInputsBuilderDrawer
+            projectId={projectId}
+            submodule={builderSubmodule}
+            accentColor={accentColor}
+            onClose={() => setBuilderSubmodule(null)}
+            onSaved={() => {
+              setBuilderSubmodule(null);
+              toast.success('Inputs Saved', `Updated fields for "${builderSubmodule.name}".`);
             }}
           />
         )}
@@ -2397,7 +2479,7 @@ interface CreateSubmoduleModalProps {
   allModules?: ProjectModule[];
   accentColor: string;
   onClose: () => void;
-  onCreated: () => void;
+  onCreated: (created?: ProjectSubmodule, opts?: { openBuilder?: boolean }) => void;
 }
 
 const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
@@ -2424,6 +2506,11 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
   // Copy vs Separate logic for existing built-ins
   const [copyMode, setCopyMode] = useState<'clone' | 'separate'>('separate');
   const [chosenTargetSubmoduleId, setChosenTargetSubmoduleId] = useState<number | null>(null);
+
+  // Custom submodule source choice: Create New vs Use Already Built Custom Module
+  const [customSourceMode, setCustomSourceMode] = useState<'new' | 'existing'>('new');
+  const [selectedCustomTemplate, setSelectedCustomTemplate] =
+    useState<CustomModuleTemplateItem | null>(null);
 
   // Close on Escape key
   useEffect(() => {
@@ -2585,6 +2672,23 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
 
     try {
       setIsSubmitting(true);
+
+      if (subType === 'custom' && customSourceMode === 'existing') {
+        if (!selectedCustomTemplate) {
+          setError('Please select an existing custom module template to reuse.');
+          setIsSubmitting(false);
+          return;
+        }
+        if (!selectedCustomTemplate.compatible) {
+          setError(
+            selectedCustomTemplate.incompatibleReason ||
+              'Selected custom module has linked dependencies not available in this project.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
       const isDocBuiltIn =
         subType === 'built_in' &&
         ['docs', 'documents', 'documents.knowledge_base'].includes(selectedBuiltInKey);
@@ -2636,7 +2740,21 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
       });
 
       if (res.success) {
-        onCreated();
+        if (subType === 'custom' && customSourceMode === 'existing' && selectedCustomTemplate && res.data?.id) {
+          const tplRes = await customModuleService.importTemplate(
+            projectId,
+            res.data.id,
+            selectedCustomTemplate.submoduleId
+          );
+          if (!tplRes.success) {
+            await projectModuleService.deleteSubmodule(projectId, res.data.id);
+            setError(tplRes.error || 'Failed to reuse selected custom module links in this project');
+            return;
+          }
+          onCreated(res.data, { openBuilder: false });
+          return;
+        }
+        onCreated(res.data, { openBuilder: subType === 'custom' && customSourceMode === 'new' });
       } else {
         setError(res.error || 'Failed to create submodule');
       }
@@ -2811,8 +2929,8 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
                   <FolderKanban size={13} />
                 </div>
                 <div className="min-w-0">
-                  <span className="block font-semibold text-[11.5px] leading-tight">Placeholder</span>
-                  <span className="text-[9.5px] text-zinc-500 block">Custom route</span>
+                  <span className="block font-semibold text-[11.5px] leading-tight">Custom Builder</span>
+                  <span className="text-[9.5px] text-zinc-500 block">Build fields & views</span>
                 </div>
               </button>
             </div>
@@ -3263,22 +3381,8 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
                 </div>
               )}
 
-              {/* If Placeholder / Custom */}
-              {subType === 'custom' && (
-                <div className="p-3.5 rounded-xl border border-zinc-800 bg-[#0E0F14] text-xs text-zinc-400 space-y-1">
-                  <p className="font-medium text-white flex items-center gap-1.5">
-                    <Info size={13} style={{ color: accentColor }} />
-                    <span>Custom Structural Placeholder</span>
-                  </p>
-                  <p className="text-[11px] leading-relaxed text-zinc-400">
-                    Custom submodules act as placeholders in your project navigation tree. When clicked,
-                    they display an informative overview and placeholder route.
-                  </p>
-                </div>
-              )}
-
               {/* Display Name & Icon Section */}
-              <div className="space-y-3 pt-2 border-t border-[#27272A]/80">
+              <div className={cn('space-y-3', subType !== 'custom' && 'pt-2 border-t border-[#27272A]/80')}>
                 <label className="text-xs font-semibold text-zinc-200 block">
                   Display Name <span className="text-red-400">*</span>
                 </label>
@@ -3297,9 +3401,86 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
 
                 {/* Compact Icon Picker with Increased Height */}
                 <div className="space-y-1.5">
-                  <ModuleIconPicker value={icon} onChange={setIcon} accentColor={accentColor} gridHeight="max-h-[220px]" />
+                  <ModuleIconPicker
+                    value={icon}
+                    onChange={setIcon}
+                    accentColor={accentColor}
+                    gridHeight={subType === 'custom' ? 'max-h-[160px]' : 'max-h-[220px]'}
+                  />
                 </div>
               </div>
+
+              {/* Below Name & Icon for Custom Module: Create New vs Use Already Built Custom Module */}
+              {subType === 'custom' && (
+                <div className="pt-3 border-t border-[#27272A]/80 space-y-3">
+                  <label className="text-xs font-semibold text-zinc-200 block">
+                    Module Setup
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomSourceMode('new');
+                        setError(null);
+                      }}
+                      className={cn(
+                        'p-3 rounded-xl border text-left transition-all cursor-pointer',
+                        customSourceMode === 'new'
+                          ? 'bg-[#171923] text-white'
+                          : 'bg-[#0E0F14] border-[#27272A] text-zinc-400 hover:text-zinc-200'
+                      )}
+                      style={
+                        customSourceMode === 'new'
+                          ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}35` }
+                          : undefined
+                      }
+                    >
+                      <div className="text-xs font-semibold text-white">Create New</div>
+                      <div className="text-[10.5px] text-zinc-400 mt-0.5">
+                        Save identity and design fresh form inputs
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomSourceMode('existing');
+                        setError(null);
+                      }}
+                      className={cn(
+                        'p-3 rounded-xl border text-left transition-all cursor-pointer',
+                        customSourceMode === 'existing'
+                          ? 'bg-[#171923] text-white'
+                          : 'bg-[#0E0F14] border-[#27272A] text-zinc-400 hover:text-zinc-200'
+                      )}
+                      style={
+                        customSourceMode === 'existing'
+                          ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}35` }
+                          : undefined
+                      }
+                    >
+                      <div className="text-xs font-semibold text-white">
+                        Use Already Built Custom Module
+                      </div>
+                      <div className="text-[10.5px] text-zinc-400 mt-0.5">
+                        Reuse fields from this project or organization
+                      </div>
+                    </button>
+                  </div>
+
+                  {customSourceMode === 'existing' && (
+                    <ExistingCustomModuleSelector
+                      projectId={projectId}
+                      selectedTemplate={selectedCustomTemplate}
+                      onSelectTemplate={(tpl, errMsg) => {
+                        setSelectedCustomTemplate(tpl);
+                        setError(errMsg || null);
+                      }}
+                      accentColor={accentColor}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -3314,17 +3495,27 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || !name.trim()}
+              disabled={
+                isSubmitting ||
+                !name.trim() ||
+                (subType === 'custom' &&
+                  customSourceMode === 'existing' &&
+                  (!selectedCustomTemplate || !selectedCustomTemplate.compatible))
+              }
               className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50 transition-all"
               style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? (
                 <>
                   <Loader2 size={13} className="animate-spin" />
-                  <span>Adding...</span>
+                  <span>Saving...</span>
                 </>
               ) : (
-                <span>Add Submodule</span>
+                <span>
+                  {subType === 'custom' && customSourceMode === 'new'
+                    ? 'Save and Edit Forms'
+                    : 'Add Submodule'}
+                </span>
               )}
             </button>
           </div>
@@ -3518,6 +3709,7 @@ const EditSubmoduleModal: React.FC<EditSubmoduleModalProps> = ({
               <span className="text-[11px] text-zinc-400 capitalize">{submodule.type} submodule</span>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}

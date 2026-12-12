@@ -1169,6 +1169,61 @@ projectModulesRouter.post('/:projectId/submodules/:submoduleId/duplicate', async
           },
         });
       }
+      const customDef = await (prisma as any).customModuleDefinition.findUnique({
+        where: { submoduleId: source.id },
+        include: { entries: { orderBy: { sequenceNumber: 'asc' } } },
+      });
+      if (customDef) {
+        const copiedDef = await (prisma as any).customModuleDefinition.create({
+          data: {
+            projectId,
+            submoduleId: created.id,
+            entryPrefix: customDef.entryPrefix,
+            nextSequence: customDef.nextSequence,
+            fieldsJson: customDef.fieldsJson,
+            summaryCardsJson: customDef.summaryCardsJson,
+            viewConfigJson: customDef.viewConfigJson,
+            version: 1,
+            updatedById: userId,
+          },
+        });
+        for (const ce of customDef.entries || []) {
+          await (prisma as any).customModuleEntry.create({
+            data: {
+              projectId,
+              submoduleId: created.id,
+              definitionId: copiedDef.id,
+              entryKey: ce.entryKey,
+              sequenceNumber: ce.sequenceNumber,
+              title: ce.title,
+              dataJson: ce.dataJson,
+              isArchived: ce.isArchived,
+              archivedAt: ce.archivedAt,
+              createdById: ce.createdById ?? userId,
+              updatedById: ce.updatedById ?? userId,
+            },
+          });
+        }
+      }
+    } else if (copyMode !== 'clone' && !includeData && source.type === 'custom' && !source.builtInKey) {
+      const customDef = await (prisma as any).customModuleDefinition.findUnique({
+        where: { submoduleId: source.id },
+      });
+      if (customDef) {
+        await (prisma as any).customModuleDefinition.create({
+          data: {
+            projectId,
+            submoduleId: created.id,
+            entryPrefix: customDef.entryPrefix,
+            nextSequence: 1,
+            fieldsJson: customDef.fieldsJson,
+            summaryCardsJson: customDef.summaryCardsJson,
+            viewConfigJson: customDef.viewConfigJson,
+            version: 1,
+            updatedById: userId,
+          },
+        });
+      }
     }
 
     res.json({ success: true, data: created });
@@ -1235,7 +1290,7 @@ projectModulesRouter.post('/:projectId/modules/:moduleId/duplicate', async (req:
       if (copyMode === 'clone') {
         finalConfig = JSON.stringify({ copyMode: 'clone', targetSubmoduleId: sub.id });
       }
-      await prisma.projectSubmodule.create({
+      const duplicatedSub = await prisma.projectSubmodule.create({
         data: {
           projectId,
           moduleId: createdModule.id,
@@ -1250,6 +1305,26 @@ projectModulesRouter.post('/:projectId/modules/:moduleId/duplicate', async (req:
           createdById: userId,
         },
       });
+      if (copyMode !== 'clone' && sub.type === 'custom' && !sub.builtInKey) {
+        const subDef = await (prisma as any).customModuleDefinition.findUnique({
+          where: { submoduleId: sub.id },
+        });
+        if (subDef) {
+          await (prisma as any).customModuleDefinition.create({
+            data: {
+              projectId,
+              submoduleId: duplicatedSub.id,
+              entryPrefix: subDef.entryPrefix,
+              nextSequence: 1,
+              fieldsJson: subDef.fieldsJson,
+              summaryCardsJson: subDef.summaryCardsJson,
+              viewConfigJson: subDef.viewConfigJson,
+              version: 1,
+              updatedById: userId,
+            },
+          });
+        }
+      }
     }
 
     res.json({ success: true, data: createdModule });

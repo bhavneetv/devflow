@@ -31,6 +31,9 @@ import { TestRunsView } from './views/project/testing/TestRunsView';
 import { DefectsView } from './views/project/testing/DefectsView';
 import { TestReportsView } from './views/project/testing/TestReportsView';
 import { TestingSettingsView } from './views/project/testing/TestingSettingsView';
+import { ReleasesView } from './views/project/releaseOps/ReleasesView';
+import { DeploymentLogsView } from './views/project/releaseOps/DeploymentLogsView';
+import { ChangelogView } from './views/project/releaseOps/ChangelogView';
 import { PublicDocumentShareView } from './views/public/PublicDocumentShareView';
 import { TeamView } from './views/TeamView';
 import { SettingsView } from './views/SettingsView';
@@ -207,6 +210,9 @@ export const App: React.FC = () => {
                             <Route path="/organizations/:organizationSlug/projects/:id/defects" element={<DefectsView />} />
                             <Route path="/organizations/:organizationSlug/projects/:id/test-reports" element={<TestReportsView />} />
                             <Route path="/organizations/:organizationSlug/projects/:id/testing-settings" element={<TestingSettingsView />} />
+                            <Route path="/organizations/:organizationSlug/projects/:id/releases" element={<ReleasesView />} />
+                            <Route path="/organizations/:organizationSlug/projects/:id/deployment-log" element={<DeploymentLogsView />} />
+                            <Route path="/organizations/:organizationSlug/projects/:id/changelog" element={<ChangelogView />} />
 
                             <Route path="/organizations/:organizationSlug/activity" element={<OrganizationActivityView />} />
                             <Route path="/organizations/:organizationSlug/settings" element={<OrganizationSettingsView />} />
@@ -281,6 +287,9 @@ export const App: React.FC = () => {
                             <Route path="/projects/:id/defects" element={<DefectsView />} />
                             <Route path="/projects/:id/test-reports" element={<TestReportsView />} />
                             <Route path="/projects/:id/testing-settings" element={<TestingSettingsView />} />
+                            <Route path="/projects/:id/releases" element={<ReleasesView />} />
+                            <Route path="/projects/:id/deployment-log" element={<DeploymentLogsView />} />
+                            <Route path="/projects/:id/changelog" element={<ChangelogView />} />
                             <Route path="/projects/:id/settings" element={<ProjectSettingsView />} />
                             <Route path="/projects/:id/settings/:section" element={<ProjectSettingsView />} />
                             <Route path="/projects/:id/modules/:moduleId" element={<SubmodulePlaceholderView />} />

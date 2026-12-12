@@ -34,6 +34,9 @@ import { TestRunsView } from './testing/TestRunsView';
 import { DefectsView } from './testing/DefectsView';
 import { TestReportsView } from './testing/TestReportsView';
 import { TestingSettingsView } from './testing/TestingSettingsView';
+import { ReleasesView } from './releaseOps/ReleasesView';
+import { DeploymentLogsView } from './releaseOps/DeploymentLogsView';
+import { ChangelogView } from './releaseOps/ChangelogView';
 
 export const SubmodulePlaceholderView: React.FC = () => {
   const { id, submoduleId, moduleId } = useParams<{ id: string; submoduleId?: string; moduleId?: string }>();
@@ -174,6 +177,12 @@ export const SubmodulePlaceholderView: React.FC = () => {
       return <TestReportsView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
     } else if (key === 'testing-settings') {
       return <TestingSettingsView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
+    } else if (key === 'releases') {
+      return <ReleasesView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
+    } else if (key === 'deployment-log') {
+      return <DeploymentLogsView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
+    } else if (key === 'changelog') {
+      return <ChangelogView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
     } else if (key === 'development' || key === 'development.management') {
       return (
         <div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">

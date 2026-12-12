@@ -18,6 +18,7 @@ import { gitRoutes } from './routes/git.routes.js';
 import { documentsRouter, publicShareRouter } from './routes/documents.routes.js';
 import { developmentRouter } from './routes/development.routes.js';
 import { testingRouter } from './routes/testing.routes.js';
+import { releasesRouter } from './routes/releases.routes.js';
 import { initSocketIO } from './lib/socket.js';
 
 dotenv.config();
@@ -92,6 +93,7 @@ app.use('/api/projects/:projectId/git', gitRoutes);
 app.use('/api/projects/:projectId/documents', documentsRouter);
 app.use('/api/projects/:projectId/development', developmentRouter);
 app.use('/api/projects/:projectId/testing', testingRouter);
+app.use('/api/projects/:projectId/release-ops', releasesRouter);
 app.use('/api/documents/public-share', publicShareRouter);
 
 // Root route

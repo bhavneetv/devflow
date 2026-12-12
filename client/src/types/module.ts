@@ -17,6 +17,9 @@ import {
   Layers,
   PlayCircle,
   Sliders,
+  Rocket,
+  UploadCloud,
+  History,
 } from 'lucide-react';
 
 export type SubmoduleType = 'built_in' | 'custom' | 'composite';
@@ -288,6 +291,30 @@ export const BUILT_IN_SUBMODULE_DEFINITIONS: BuiltInSubmoduleDefinition[] = [
     defaultIcon: 'check-square',
     iconComponent: CheckSquare,
     subpath: 'development',
+  },
+  {
+    key: 'releases',
+    defaultName: 'Release',
+    description: 'Track versions shipped with release dates, notes, included tasks, included PRs, and release manager',
+    defaultIcon: 'rocket',
+    iconComponent: Rocket,
+    subpath: 'releases',
+  },
+  {
+    key: 'deployment-log',
+    defaultName: 'Deployment Log',
+    description: 'Record what was deployed and where across environments with deployer, status, notes, and rollback link',
+    defaultIcon: 'upload-cloud',
+    iconComponent: UploadCloud,
+    subpath: 'deployment-log',
+  },
+  {
+    key: 'changelog',
+    defaultName: 'Changelog',
+    description: 'Public or internal list of changes organized by version, date, and Added/Fixed/Changed type',
+    defaultIcon: 'history',
+    iconComponent: History,
+    subpath: 'changelog',
   },
 ];
 

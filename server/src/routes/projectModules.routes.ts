@@ -1084,6 +1084,91 @@ projectModulesRouter.post('/:projectId/submodules/:submoduleId/duplicate', async
           },
         });
       }
+
+      const releases = await prisma.projectRelease.findMany({
+        where: { projectSubmoduleId: source.id, projectId },
+        include: { tasks: true },
+      });
+      for (const rel of releases) {
+        const maxRelSeq = await prisma.projectRelease.findFirst({
+          where: { projectId },
+          orderBy: { sequenceNumber: 'desc' },
+          select: { sequenceNumber: true },
+        });
+        const seq = (maxRelSeq?.sequenceNumber || 0) + 1;
+        await prisma.projectRelease.create({
+          data: {
+            projectId,
+            projectSubmoduleId: created.id,
+            releaseKey: `REL-${String(seq).padStart(3, '0')}`,
+            sequenceNumber: seq,
+            version: rel.version,
+            releaseDate: rel.releaseDate,
+            status: rel.status,
+            releaseNotes: rel.releaseNotes,
+            includedPrsJson: rel.includedPrsJson,
+            releaseManagerId: rel.releaseManagerId,
+            createdById: userId,
+            tasks: rel.tasks.length ? { create: rel.tasks.map((t) => ({ taskId: t.taskId })) } : undefined,
+          },
+        });
+      }
+
+      const deployments = await prisma.deploymentLog.findMany({
+        where: { projectSubmoduleId: source.id, projectId },
+      });
+      for (const dep of deployments) {
+        const maxDepSeq = await prisma.deploymentLog.findFirst({
+          where: { projectId },
+          orderBy: { sequenceNumber: 'desc' },
+          select: { sequenceNumber: true },
+        });
+        const seq = (maxDepSeq?.sequenceNumber || 0) + 1;
+        await prisma.deploymentLog.create({
+          data: {
+            projectId,
+            projectSubmoduleId: created.id,
+            deployKey: `DEP-${String(seq).padStart(3, '0')}`,
+            sequenceNumber: seq,
+            environment: dep.environment,
+            version: dep.version,
+            releaseId: dep.releaseId,
+            deployedAt: dep.deployedAt,
+            deployedById: dep.deployedById,
+            status: dep.status,
+            notes: dep.notes,
+            rollbackLink: dep.rollbackLink,
+            createdById: userId,
+          },
+        });
+      }
+
+      const changelogs = await prisma.changelogEntry.findMany({
+        where: { projectSubmoduleId: source.id, projectId },
+      });
+      for (const chg of changelogs) {
+        const maxChgSeq = await prisma.changelogEntry.findFirst({
+          where: { projectId },
+          orderBy: { sequenceNumber: 'desc' },
+          select: { sequenceNumber: true },
+        });
+        const seq = (maxChgSeq?.sequenceNumber || 0) + 1;
+        await prisma.changelogEntry.create({
+          data: {
+            projectId,
+            projectSubmoduleId: created.id,
+            entryKey: `CHG-${String(seq).padStart(3, '0')}`,
+            sequenceNumber: seq,
+            version: chg.version,
+            releaseId: chg.releaseId,
+            entryDate: chg.entryDate,
+            changeType: chg.changeType,
+            visibility: chg.visibility,
+            description: chg.description,
+            createdById: userId,
+          },
+        });
+      }
     }
 
     res.json({ success: true, data: created });

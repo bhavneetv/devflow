@@ -2335,6 +2335,7 @@ const BUILT_IN_CATEGORIES: { id: string; label: string; keys?: string[] }[] = [
   { id: 'all', label: 'All' },
   { id: 'git', label: 'Git', keys: ['git-overview', 'repositories', 'pulls', 'git-commits', 'git-code'] },
   { id: 'development', label: 'Development', keys: ['overview', 'development', 'issues', 'board', 'cycles', 'milestones'] },
+  { id: 'releases', label: 'Release & Ops', keys: ['releases', 'deployment-log', 'changelog'] },
   {
     id: 'testing',
     label: 'Testing & QA',
@@ -2356,10 +2357,38 @@ const COMPOSITE_FILTER_CATEGORIES = [
   { id: 'all', label: 'All Features' },
   { id: 'testing', label: 'Testing & QA' },
   { id: 'development', label: 'Development' },
+  { id: 'releases', label: 'Release & Ops' },
   { id: 'git', label: 'Git & Code' },
   { id: 'collaboration', label: 'Docs & Canvas' },
   { id: 'custom', label: 'Custom Submodules' },
 ];
+
+function getCompositeFeatureCategory(key: string): string {
+  if (['git-overview', 'repositories', 'pulls', 'git-commits', 'git-code'].includes(key)) {
+    return 'git';
+  }
+  if (['development', 'issues', 'board', 'milestones', 'cycles', 'overview'].includes(key)) {
+    return 'development';
+  }
+  if (['releases', 'deployment-log', 'changelog'].includes(key)) {
+    return 'releases';
+  }
+  if (
+    [
+      'testing-overview',
+      'test-cases',
+      'test-suites',
+      'test-plans',
+      'test-runs',
+      'defects',
+      'test-reports',
+      'testing-settings',
+    ].includes(key)
+  ) {
+    return 'testing';
+  }
+  return 'collaboration';
+}
 
 interface CreateSubmoduleModalProps {
   projectId: number;
@@ -2466,30 +2495,11 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
 
     // Built-ins
     BUILT_IN_SUBMODULE_DEFINITIONS.forEach((b) => {
-      let cat = 'collaboration';
-      if (['git-overview', 'repositories', 'pulls', 'git-commits', 'git-code'].includes(b.key)) {
-        cat = 'git';
-      } else if (['development', 'issues', 'board', 'milestones', 'cycles', 'overview'].includes(b.key)) {
-        cat = 'development';
-      } else if (
-        [
-          'testing-overview',
-          'test-cases',
-          'test-suites',
-          'test-plans',
-          'test-runs',
-          'defects',
-          'test-reports',
-          'testing-settings',
-        ].includes(b.key)
-      ) {
-        cat = 'testing';
-      }
       list.push({
         key: b.key,
         title: b.defaultName,
         description: b.description,
-        category: cat,
+        category: getCompositeFeatureCategory(b.key),
         iconComponent: b.iconComponent,
       });
     });
@@ -3388,30 +3398,11 @@ const EditSubmoduleModal: React.FC<EditSubmoduleModalProps> = ({
 
     // Built-ins
     BUILT_IN_SUBMODULE_DEFINITIONS.forEach((b) => {
-      let cat = 'collaboration';
-      if (['git-overview', 'repositories', 'pulls', 'git-commits', 'git-code'].includes(b.key)) {
-        cat = 'git';
-      } else if (['development', 'issues', 'board', 'milestones', 'cycles', 'overview'].includes(b.key)) {
-        cat = 'development';
-      } else if (
-        [
-          'testing-overview',
-          'test-cases',
-          'test-suites',
-          'test-plans',
-          'test-runs',
-          'defects',
-          'test-reports',
-          'testing-settings',
-        ].includes(b.key)
-      ) {
-        cat = 'testing';
-      }
       list.push({
         key: b.key,
         title: b.defaultName,
         description: b.description,
-        category: cat,
+        category: getCompositeFeatureCategory(b.key),
         iconComponent: b.iconComponent,
       });
     });

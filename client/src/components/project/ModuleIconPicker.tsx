@@ -43,6 +43,10 @@ import {
   Check,
   X,
   PenTool,
+  Rocket,
+  UploadCloud,
+  History,
+  Server,
   LucideIcon,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -106,6 +110,10 @@ export const MODULE_ICONS: IconOption[] = [
   { id: 'hash', label: 'Hash Tag', category: 'General', icon: Hash },
   { id: 'sliders', label: 'Sliders', category: 'General', icon: Sliders },
   { id: 'pen-tool', label: 'Whiteboard', category: 'General', icon: PenTool },
+  { id: 'rocket', label: 'Release', category: 'Planning', icon: Rocket },
+  { id: 'upload-cloud', label: 'Deployment', category: 'Development', icon: UploadCloud },
+  { id: 'server', label: 'Environment Server', category: 'Development', icon: Server },
+  { id: 'history', label: 'Changelog History', category: 'Documentation', icon: History },
 ];
 
 const ICON_MAP = new Map<string, LucideIcon>();

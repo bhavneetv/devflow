@@ -125,6 +125,20 @@ export const OptionSourceEditor: React.FC<OptionSourceEditorProps> = ({
     })),
   ];
 
+  const hasLinkedRepo = projectRepos.length > 0;
+  const computedSourceOptions: SelectOption[] = SOURCE_OPTIONS.map((opt) => {
+    const isGitSource =
+      opt.value === 'git_merge' || opt.value === 'git_commit' || opt.value === 'git_branch';
+    if (isGitSource && !hasLinkedRepo) {
+      return {
+        ...opt,
+        disabled: true,
+        sublabel: 'Disabled — link a Git repository first',
+      };
+    }
+    return opt;
+  });
+
   return (
     <div className="space-y-3 pt-2 border-t border-white/[0.06]">
       <div>
@@ -134,10 +148,18 @@ export const OptionSourceEditor: React.FC<OptionSourceEditorProps> = ({
         <AnimatedSelect
           value={source.kind}
           onChange={(k) => updateKind(k as OptionSourceKind)}
-          options={SOURCE_OPTIONS}
+          options={computedSourceOptions}
           accentColor={accentColor}
           dropdownMinWidth="w-full"
         />
+        {!hasLinkedRepo &&
+          (source.kind === 'git_merge' ||
+            source.kind === 'git_commit' ||
+            source.kind === 'git_branch') && (
+            <p className="mt-1.5 text-[11px] text-amber-400">
+              Git options are disabled because this project has no linked Git repository.
+            </p>
+          )}
       </div>
 
       {source.kind === 'custom' && (

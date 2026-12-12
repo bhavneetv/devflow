@@ -1,10 +1,15 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, CircleDot, Pin, Folder } from 'lucide-react';
+import { ChevronDown, CircleDot, Pin, Folder, Lock } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
 import { resolveModuleIcon } from '../project/ModuleIconPicker';
 import { FloatingTooltip } from '../common/FloatingTooltip';
 import { cn } from '../../lib/utils';
+import {
+  isGitSubmodule,
+  isStorageSubmodule,
+  useProjectGitAvailability,
+} from '../../hooks/useProjectGitAvailability';
 import type { ProjectModule, ProjectSubmodule } from '../../types/module';
 
 interface SidebarProjectModulesProps {
@@ -22,6 +27,18 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
   const location = useLocation();
 
   const projectModules = propModules !== undefined ? propModules : contextModules;
+  const gitAvailability = useProjectGitAvailability(projectId);
+
+  const getDisabledReason = (sub: ProjectSubmodule): string | null => {
+    if (gitAvailability.loading) return null;
+    if (isGitSubmodule(sub) && !gitAvailability.hasLinkedRepo) {
+      return 'Disabled: Link a Git repository in Project Settings';
+    }
+    if (isStorageSubmodule(sub) && !gitAvailability.hasGitLogin) {
+      return 'Disabled: Connect a Git account (GitHub/GitLab) first';
+    }
+    return null;
+  };
 
   // Filter visible modules
   const visibleModules = projectModules.filter((mod) => mod.isVisible);
@@ -83,23 +100,49 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
             const SubIcon = resolveModuleIcon(sub.icon, CircleDot);
             const targetPath = getSubmodulePath(sub);
             const isActive = isPathActive(targetPath);
+            const disabledReason = getDisabledReason(sub);
 
             if (isCollapsed) {
               return (
-                <FloatingTooltip key={`psub-c-${sub.id}`} content={`${sub.name} (Pinned)`} enabled={true}>
-                  <NavLink
-                    to={targetPath}
-                    state={{ targetName: sub.name, targetModuleName: parentModule.name }}
-                    className={cn(
-                      'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
-                      isActive
-                        ? 'bg-sidebar-active text-sidebar-text-active'
-                        : 'text-zinc-400 hover:text-white hover:bg-sidebar-hover'
-                    )}
-                  >
-                    <SubIcon size={16} />
-                    <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  </NavLink>
+                <FloatingTooltip
+                  key={`psub-c-${sub.id}`}
+                  content={disabledReason ? `${sub.name} — ${disabledReason}` : `${sub.name} (Pinned)`}
+                  enabled={true}
+                >
+                  {disabledReason ? (
+                    <div className="relative flex items-center justify-center w-10 h-8 mx-auto rounded-md text-zinc-600 opacity-45 cursor-not-allowed">
+                      <SubIcon size={16} />
+                      <Lock size={9} className="absolute bottom-1 right-1 text-zinc-400" />
+                    </div>
+                  ) : (
+                    <NavLink
+                      to={targetPath}
+                      state={{ targetName: sub.name, targetModuleName: parentModule.name }}
+                      className={cn(
+                        'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
+                        isActive
+                          ? 'bg-sidebar-active text-sidebar-text-active'
+                          : 'text-zinc-400 hover:text-white hover:bg-sidebar-hover'
+                      )}
+                    >
+                      <SubIcon size={16} />
+                      <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    </NavLink>
+                  )}
+                </FloatingTooltip>
+              );
+            }
+
+            if (disabledReason) {
+              return (
+                <FloatingTooltip key={`psub-${sub.id}`} content={disabledReason} enabled={true}>
+                  <div className="flex items-center justify-between h-[30px] px-2 rounded-md text-[13px] tracking-[-0.01em] text-zinc-500 opacity-50 cursor-not-allowed">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <SubIcon size={15} className="shrink-0 text-zinc-600" />
+                      <span className="truncate">{sub.name}</span>
+                    </div>
+                    <Lock size={11} className="text-zinc-500 shrink-0" />
+                  </div>
                 </FloatingTooltip>
               );
             }
@@ -238,26 +281,52 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                   const SubIcon = resolveModuleIcon(sub.icon, CircleDot);
                   const targetPath = getSubmodulePath(sub);
                   const isActive = isPathActive(targetPath);
+                  const disabledReason = getDisabledReason(sub);
 
                   if (isCollapsed) {
                     /* Minimized Submodule Icon */
                     return (
-                      <FloatingTooltip key={`sub-c-${sub.id}`} content={sub.name} enabled={true}>
-                        <NavLink
-                          to={targetPath}
-                          state={{ targetName: sub.name, targetModuleName: mod.name }}
-                          className={cn(
-                            'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
-                            isActive
-                              ? 'bg-sidebar-active text-sidebar-text-active'
-                              : 'text-zinc-400 hover:text-white hover:bg-sidebar-hover'
-                          )}
-                        >
-                          <SubIcon size={16} />
-                          {sub.isPinned && (
-                            <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
-                          )}
-                        </NavLink>
+                      <FloatingTooltip
+                        key={`sub-c-${sub.id}`}
+                        content={disabledReason ? `${sub.name} — ${disabledReason}` : sub.name}
+                        enabled={true}
+                      >
+                        {disabledReason ? (
+                          <div className="relative flex items-center justify-center w-10 h-8 mx-auto rounded-md text-zinc-600 opacity-45 cursor-not-allowed">
+                            <SubIcon size={16} />
+                            <Lock size={9} className="absolute bottom-1 right-1 text-zinc-400" />
+                          </div>
+                        ) : (
+                          <NavLink
+                            to={targetPath}
+                            state={{ targetName: sub.name, targetModuleName: mod.name }}
+                            className={cn(
+                              'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
+                              isActive
+                                ? 'bg-sidebar-active text-sidebar-text-active'
+                                : 'text-zinc-400 hover:text-white hover:bg-sidebar-hover'
+                            )}
+                          >
+                            <SubIcon size={16} />
+                            {sub.isPinned && (
+                              <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
+                            )}
+                          </NavLink>
+                        )}
+                      </FloatingTooltip>
+                    );
+                  }
+
+                  if (disabledReason) {
+                    return (
+                      <FloatingTooltip key={`sub-${sub.id}`} content={disabledReason} enabled={true}>
+                        <div className="flex items-center justify-between h-[30px] px-2 rounded-md text-[13px] tracking-[-0.01em] text-zinc-500 opacity-50 cursor-not-allowed">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <SubIcon size={15} className="shrink-0 text-zinc-600" />
+                            <span className="truncate">{sub.name}</span>
+                          </div>
+                          <Lock size={11} className="text-zinc-500 shrink-0" />
+                        </div>
                       </FloatingTooltip>
                     );
                   }
@@ -313,20 +382,32 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                       const SubIcon = resolveModuleIcon(sub.icon, CircleDot);
                       const targetPath = getSubmodulePath(sub);
                       const isActive = isPathActive(targetPath);
+                      const disabledReason = getDisabledReason(sub);
                       return (
-                        <FloatingTooltip key={`sub-c-${sub.id}`} content={`${child.name} / ${sub.name}`} enabled={true}>
-                          <NavLink
-                            to={targetPath}
-                            state={{ targetName: sub.name, targetModuleName: child.name }}
-                            className={cn(
-                              'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
-                              isActive
-                                ? 'bg-sidebar-active text-sidebar-text-active'
-                                : 'text-zinc-400 hover:text-white hover:bg-sidebar-hover'
-                            )}
-                          >
-                            <SubIcon size={16} />
-                          </NavLink>
+                        <FloatingTooltip
+                          key={`sub-c-${sub.id}`}
+                          content={disabledReason ? `${child.name} / ${sub.name} — ${disabledReason}` : `${child.name} / ${sub.name}`}
+                          enabled={true}
+                        >
+                          {disabledReason ? (
+                            <div className="relative flex items-center justify-center w-10 h-8 mx-auto rounded-md text-zinc-600 opacity-45 cursor-not-allowed">
+                              <SubIcon size={16} />
+                              <Lock size={9} className="absolute bottom-1 right-1 text-zinc-400" />
+                            </div>
+                          ) : (
+                            <NavLink
+                              to={targetPath}
+                              state={{ targetName: sub.name, targetModuleName: child.name }}
+                              className={cn(
+                                'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
+                                isActive
+                                  ? 'bg-sidebar-active text-sidebar-text-active'
+                                  : 'text-zinc-400 hover:text-white hover:bg-sidebar-hover'
+                              )}
+                            >
+                              <SubIcon size={16} />
+                            </NavLink>
+                          )}
                         </FloatingTooltip>
                       );
                     });
@@ -362,6 +443,21 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                             const SubIcon = resolveModuleIcon(sub.icon, CircleDot);
                             const targetPath = getSubmodulePath(sub);
                             const isActive = isPathActive(targetPath);
+                            const disabledReason = getDisabledReason(sub);
+
+                            if (disabledReason) {
+                              return (
+                                <FloatingTooltip key={`csub-${sub.id}`} content={disabledReason} enabled={true}>
+                                  <div className="flex items-center justify-between h-[28px] px-2 rounded-md text-[12.5px] tracking-[-0.01em] text-zinc-500 opacity-50 cursor-not-allowed">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <SubIcon size={14} className="shrink-0 text-zinc-600" />
+                                      <span className="truncate">{sub.name}</span>
+                                    </div>
+                                    <Lock size={11} className="text-zinc-500 shrink-0" />
+                                  </div>
+                                </FloatingTooltip>
+                              );
+                            }
 
                             return (
                               <NavLink

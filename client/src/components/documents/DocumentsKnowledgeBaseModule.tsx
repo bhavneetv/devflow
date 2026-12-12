@@ -14,8 +14,10 @@ import {
   AlertTriangle,
   Link2,
   HardDrive,
+  Lock,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useProjectGitAvailability } from '../../hooks/useProjectGitAvailability';
 import type {
   ProjectDocument,
   DocumentCategory,
@@ -52,6 +54,7 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
 }) => {
   const { accentColor, contrastTextColor, isLightAccent } = useAccentTheme();
   const navigate = useNavigate();
+  const { loading: gitLoading, hasGitLogin } = useProjectGitAvailability(projectId);
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [dashboardData, setDashboardData] = useState<DocumentDashboardData | null>(null);
   const [isRelinking, setIsRelinking] = useState(false);
@@ -331,6 +334,36 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
     },
     { key: 'categories', label: 'Folders', icon: FolderTree, count: categories.length },
   ];
+
+  if (!gitLoading && !hasGitLogin) {
+    return (
+      <div className="p-6 sm:p-10 max-w-2xl mx-auto">
+        <div className="rounded-2xl border border-[#27272A] bg-[#111216] p-8 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#27272A] flex items-center justify-center mx-auto text-zinc-400">
+            <Lock className="w-5 h-5" />
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-base font-semibold text-white">Storage Module Disabled</h3>
+            <p className="text-xs text-zinc-400 leading-relaxed max-w-md mx-auto">
+              Project storage saves documents and assets directly inside your Git repository. Connect a Git account (GitHub or GitLab) first to enable storage modules.
+            </p>
+          </div>
+          <div className="pt-1 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => navigate(`/projects/${projectId}/settings`)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm hover:brightness-110 transition-all cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
+            >
+              <GitBranch className="w-3.5 h-3.5" />
+              <span>Connect Git Account</span>
+              <Settings className="w-3.5 h-3.5 opacity-80" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

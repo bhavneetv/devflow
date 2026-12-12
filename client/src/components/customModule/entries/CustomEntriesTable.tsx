@@ -1,15 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Archive,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Edit3,
-  Eye,
-  RotateCcw,
-  Trash2,
 } from 'lucide-react';
 import { getFieldRegistryItem } from '../registry/fieldRegistry';
+import {
+  RowActionsMenu,
+  createStandardRowActions,
+} from '../../common/RowActionsMenu';
 import type {
   CustomFieldSchema,
   CustomModuleEntryDTO,
@@ -193,43 +192,20 @@ export const CustomEntriesTable: React.FC<CustomEntriesTableProps> = ({
   }
 
   const renderActionButtons = (entry: CustomModuleEntryDTO) => (
-    <div
-      className="inline-flex items-center gap-1"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <button
-        type="button"
-        onClick={() => onSelectEntry(entry)}
-        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
-        title="View details"
-      >
-        <Eye size={14} />
-      </button>
-      <button
-        type="button"
-        onClick={() => onEditEntry(entry)}
-        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
-        title="Edit"
-      >
-        <Edit3 size={14} />
-      </button>
-      <button
-        type="button"
-        onClick={() => onToggleArchive(entry)}
-        className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-white/[0.06] cursor-pointer"
-        title={entry.isArchived ? 'Restore entry' : 'Archive entry'}
-      >
-        {entry.isArchived ? <RotateCcw size={14} /> : <Archive size={14} />}
-      </button>
-      <button
-        type="button"
-        onClick={() => onDeleteEntry(entry)}
-        className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
-        title="Delete permanently"
-      >
-        <Trash2 size={14} />
-      </button>
-    </div>
+    <RowActionsMenu
+      accentColor={accentColor}
+      ariaLabel={`Actions for ${entry.entryKey}`}
+      items={createStandardRowActions({
+        isArchived: entry.isArchived,
+        onView: () => onSelectEntry(entry),
+        onEdit: () => onEditEntry(entry),
+        onArchive: () => onToggleArchive(entry),
+        onDelete: () => onDeleteEntry(entry),
+        archiveLabel: 'Archive',
+        restoreLabel: 'Restore',
+        deleteLabel: 'Delete',
+      })}
+    />
   );
 
   const renderTableSection = (groupItems: CustomModuleEntryDTO[]) => (

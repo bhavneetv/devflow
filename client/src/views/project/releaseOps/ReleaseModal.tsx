@@ -465,7 +465,7 @@ export const ReleaseModal: React.FC<ReleaseModalProps> = ({
                 )}
 
                 {/* Connected Git PRs Picker */}
-                {meta.gitRepositories.length > 0 && (
+                {meta.gitRepositories.length > 0 ? (
                   <div className="space-y-1.5 pt-1">
                     <div className="relative">
                       <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -517,14 +517,19 @@ export const ReleaseModal: React.FC<ReleaseModalProps> = ({
                       </div>
                     ) : null}
                   </div>
+                ) : (
+                  <div className="px-3 py-2 rounded-xl bg-[#0B0D12] border border-[#27272A] text-[11px] text-zinc-400">
+                    Link a Git repository in Project Settings to enable Git PR linking.
+                  </div>
                 )}
 
                 {/* Manual PR Link Entry */}
-                <div className="pt-1 border-t border-[#232530] space-y-2">
+                <div className={`pt-1 border-t border-[#232530] space-y-2 ${meta.gitRepositories.length === 0 ? 'opacity-50 pointer-events-none' : ''}`}>
                   <div className="text-[10.5px] text-zinc-400 font-medium">Add PR Reference Manually</div>
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <input
                       type="text"
+                      disabled={meta.gitRepositories.length === 0}
                       value={manualPrTitle}
                       onChange={(e) => setManualPrTitle(e.target.value)}
                       placeholder="#142 Add OAuth callback handler"

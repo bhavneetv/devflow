@@ -242,7 +242,9 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
             <div className="min-h-0 flex-1 overflow-y-auto space-y-0.5 pr-1 scrollbar-thin scrollbar-thumb-zinc-700 max-h-56">
               {filteredOptions.length === 0 && !canCreateInline ? (
                 <div className="py-4 px-2 text-center text-xs text-[#71717A]">
-                  {emptyMessage}
+                  {onCreateOption && !trimmedQuery
+                    ? 'No options found — type in search above to add new'
+                    : emptyMessage}
                 </div>
               ) : (
                 filteredOptions.map((opt, idx) => {
@@ -307,6 +309,11 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                     </React.Fragment>
                   );
                 })
+              )}
+              {onCreateOption && !trimmedQuery && filteredOptions.length > 0 && (
+                <div className="mt-1.5 pt-1.5 px-2.5 pb-1 border-t border-white/[0.06] text-[10.5px] text-zinc-500 text-center">
+                  Option not found? Type in search to add new
+                </div>
               )}
               {canCreateInline && (
                 <button

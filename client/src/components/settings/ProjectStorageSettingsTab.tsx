@@ -27,6 +27,7 @@ import { confirmActionSwal } from '../../lib/confirmAlert';
 import { SettingsPageHeader } from './SettingsPageHeader';
 import { SettingsSection } from './SettingsSection';
 import { AnimatedSelect, SelectOption } from './AnimatedSelect';
+import { useProjectGitAvailability } from '../../hooks/useProjectGitAvailability';
 import type {
   AccessibleStorageRepo,
   ProjectStorageOverview,
@@ -60,6 +61,7 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
   const { accentColor } = useAccentTheme();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { loading: gitLoading, hasGitLogin } = useProjectGitAvailability(projectId);
 
   const [overview, setOverview] = useState<ProjectStorageOverview | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -295,7 +297,19 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
       />
 
       <div className="px-6 sm:px-8 space-y-2 pb-12">
-        {isLoading ? (
+        {!gitLoading && !hasGitLogin ? (
+          <div className="rounded-2xl border border-[#27272A] bg-[#111216] p-8 text-center space-y-4 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#27272A] flex items-center justify-center mx-auto text-zinc-400">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-semibold text-white">Storage Modules Disabled</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed max-w-md mx-auto">
+                DevFlow stores project files and documents in your Git repository. Connect a Git account (GitHub or GitLab) in Git Integrations first to enable Storage.
+              </p>
+            </div>
+          </div>
+        ) : isLoading ? (
           <div className="py-8 space-y-5 animate-pulse">
             <div className="rounded-2xl border border-[#27272A] bg-[#0E0F14] p-6 h-48" />
             <div className="rounded-2xl border border-[#27272A] bg-[#0E0F14] p-6 h-40" />

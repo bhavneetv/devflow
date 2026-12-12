@@ -148,6 +148,7 @@ export interface CustomModuleViewConfig {
   pageSize?: number;
   sortBy?: string;
   sortDir?: 'asc' | 'desc';
+  groupBy?: string;
 }
 
 export interface ResolvedReferenceMeta {

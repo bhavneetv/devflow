@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Clock, Copy, Eye, EyeOff, KeyRound, Plus, Tag, X } from 'lucide-react';
+import { Check, Clock, Copy, Eye, EyeOff, KeyRound, Palette, Plus, Tag, X } from 'lucide-react';
+import { ThemeColorPicker } from '../../../settings/ThemeColorPicker';
 import type { CustomFieldSchema } from '../../../../types/customModule';
 
 interface InputProps {
@@ -70,17 +71,26 @@ export const ColorPickerInput: React.FC<InputProps> = ({
   onChange,
   disabled,
 }) => {
+  const [pickerOpen, setPickerOpen] = useState(false);
   const hex = typeof value === 'string' && value.trim() ? value.trim() : '';
+  const activeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : '#8B5CF6';
+
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <input
-          type="color"
+        <button
+          type="button"
           disabled={disabled}
-          value={/^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : '#8B5CF6'}
-          onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="w-10 h-10 rounded-lg border border-[#27272A] bg-[#111216] p-1 cursor-pointer shrink-0"
-        />
+          onClick={() => !disabled && setPickerOpen(true)}
+          className="h-10 px-3 rounded-lg border border-[#27272A] hover:border-zinc-500 bg-[#111216] flex items-center gap-2 cursor-pointer shrink-0 transition-colors disabled:opacity-50"
+          title="Open custom color picker"
+        >
+          <span
+            className="w-4 h-4 rounded-full border border-white/25 shrink-0"
+            style={{ backgroundColor: activeColor }}
+          />
+          <Palette size={13} className="text-zinc-400" />
+        </button>
         <input
           type="text"
           disabled={disabled}
@@ -105,6 +115,25 @@ export const ColorPickerInput: React.FC<InputProps> = ({
           />
         ))}
       </div>
+
+      {pickerOpen && (
+        <div
+          className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+          onClick={() => setPickerOpen(false)}
+        >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm">
+            <ThemeColorPicker
+              initialHex={activeColor}
+              initialName={field.label}
+              onConfirm={({ hex: chosenHex }) => {
+                onChange(chosenHex.toUpperCase());
+                setPickerOpen(false);
+              }}
+              onCancel={() => setPickerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

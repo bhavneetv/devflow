@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { customModuleService } from '../../../services/customModule.service';
+import { PageBranchLoader } from '../../common/TerminalModuleLoader';
 import type { CustomModuleTemplateItem } from '../../../types/customModule';
 import { BuilderLivePreview } from './BuilderLivePreview';
 
@@ -69,9 +70,8 @@ export const ExistingCustomModuleSelector: React.FC<ExistingCustomModuleSelector
 
   if (loading) {
     return (
-      <div className="p-6 rounded-xl border border-[#27272A] bg-[#0B0C10] flex items-center justify-center gap-2 text-xs text-zinc-400">
-        <Loader2 size={14} className="animate-spin" style={{ color: accentColor }} />
-        <span>Loading custom modules across project & organization...</span>
+      <div className="p-6 rounded-xl border border-[#27272A] bg-[#0B0C10] flex items-center justify-center min-h-[180px]">
+        <PageBranchLoader fullScreen={false} accentColor={accentColor} />
       </div>
     );
   }

@@ -221,6 +221,7 @@ export const CheckboxFieldInput: React.FC<{
       onChange={(next) => onChange(next)}
       accentColor={accentColor}
       disabled={disabled}
+      strikethrough
       label={field.config?.placeholder || `Mark "${field.label}" as checked`}
     />
   </div>
@@ -324,6 +325,7 @@ export const ChecklistFieldInput: React.FC<ChoiceInputProps> = ({
                 onChange={() => toggleItem(opt)}
                 accentColor={accentColor}
                 disabled={disabled}
+                strikethrough
                 label={opt.label}
                 sublabel={opt.sublabel}
                 size="sm"

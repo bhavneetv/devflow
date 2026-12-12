@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { AnimatedSelect, SelectOption } from '../../../settings/AnimatedSelect';
+import { ThemeColorPicker } from '../../../settings/ThemeColorPicker';
 import type {
   CustomStaticOption,
   OptionSourceConfig,
@@ -47,6 +48,7 @@ export const OptionSourceEditor: React.FC<OptionSourceEditorProps> = ({
   currentSubmoduleId,
   accentColor,
 }) => {
+  const [editingColorIdx, setEditingColorIdx] = useState<number | null>(null);
   const source: OptionSourceConfig = value || { kind: 'custom', customOptions: [] };
   const customOptions: CustomStaticOption[] = source.customOptions || [];
 
@@ -166,12 +168,12 @@ export const OptionSourceEditor: React.FC<OptionSourceEditorProps> = ({
                   key={opt.id}
                   className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#0D0E12] border border-[#27272A]"
                 >
-                  <input
-                    type="color"
-                    value={opt.color || '#8B5CF6'}
-                    onChange={(e) => updateCustomOption(idx, { color: e.target.value })}
-                    className="w-6 h-6 rounded border-0 bg-transparent cursor-pointer shrink-0 p-0"
-                    title="Option color"
+                  <button
+                    type="button"
+                    onClick={() => setEditingColorIdx(idx)}
+                    className="w-6 h-6 rounded-md border border-white/20 hover:scale-105 transition-transform cursor-pointer shrink-0"
+                    style={{ backgroundColor: opt.color || '#8B5CF6' }}
+                    title="Pick option color"
                   />
                   <input
                     type="text"
@@ -250,6 +252,25 @@ export const OptionSourceEditor: React.FC<OptionSourceEditorProps> = ({
           <p className="text-[11px] text-zinc-500 mt-1">
             Entries from this submodule will load live with stable IDs and current names.
           </p>
+        </div>
+      )}
+
+      {editingColorIdx !== null && customOptions[editingColorIdx] && (
+        <div
+          className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+          onClick={() => setEditingColorIdx(null)}
+        >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm">
+            <ThemeColorPicker
+              initialHex={customOptions[editingColorIdx].color || '#8B5CF6'}
+              initialName={customOptions[editingColorIdx].label}
+              onConfirm={({ hex }) => {
+                updateCustomOption(editingColorIdx, { color: hex });
+                setEditingColorIdx(null);
+              }}
+              onCancel={() => setEditingColorIdx(null)}
+            />
+          </div>
         </div>
       )}
     </div>

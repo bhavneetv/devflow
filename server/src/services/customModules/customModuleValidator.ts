@@ -122,6 +122,7 @@ export function sanitizeViewConfig(raw: unknown): CustomModuleViewConfig {
         : 20,
     sortBy: typeof obj.sortBy === 'string' ? obj.sortBy : 'createdAt',
     sortDir: obj.sortDir === 'asc' ? 'asc' : 'desc',
+    groupBy: typeof obj.groupBy === 'string' ? obj.groupBy : 'none',
   };
 }
 

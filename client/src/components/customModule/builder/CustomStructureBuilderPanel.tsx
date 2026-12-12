@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  Columns3,
   Edit3,
   Eye,
   Layers,
@@ -15,6 +16,7 @@ import { customModuleService } from '../../../services/customModule.service';
 import type {
   CustomFieldSchema,
   CustomFieldType,
+  CustomModuleViewConfig,
   CustomSummaryCard,
   ProjectRepoLite,
   ProjectSubmoduleLite,
@@ -23,6 +25,7 @@ import type {
 import { FieldPaletteSidebar } from './FieldPaletteSidebar';
 import { BuilderCanvas } from './BuilderCanvas';
 import { BuilderLivePreview } from './BuilderLivePreview';
+import { IndexOrderPanel } from './IndexOrderPanel';
 import { SummaryCardModal } from '../entries/SummaryCardModal';
 import { SUMMARY_ICON_MAP } from '../entries/SummaryCardsRow';
 
@@ -75,6 +78,8 @@ interface CustomStructureBuilderPanelProps {
   onChangePrefix: (prefix: string) => void;
   onChangeFields: (fields: CustomFieldSchema[]) => void;
   onChangeSummaryCards: (cards: CustomSummaryCard[]) => void;
+  viewConfig?: CustomModuleViewConfig;
+  onChangeViewConfig?: (cfg: CustomModuleViewConfig) => void;
   accentColor: string;
   projectSubmodulesOverride?: ProjectSubmoduleLite[];
   columnHeightClass?: string;
@@ -89,11 +94,13 @@ export const CustomStructureBuilderPanel: React.FC<CustomStructureBuilderPanelPr
   onChangePrefix,
   onChangeFields,
   onChangeSummaryCards,
+  viewConfig = {},
+  onChangeViewConfig,
   accentColor,
   projectSubmodulesOverride,
   columnHeightClass = 'h-[440px]',
 }) => {
-  const [tab, setTab] = useState<'fields' | 'preview' | 'cards'>('fields');
+  const [tab, setTab] = useState<'fields' | 'index' | 'preview' | 'cards'>('fields');
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(
     fields[0]?.id ?? null
   );
@@ -234,6 +241,7 @@ export const CustomStructureBuilderPanel: React.FC<CustomStructureBuilderPanelPr
           {(
             [
               { id: 'fields', label: `Fields (${fields.length})`, icon: Layers },
+              { id: 'index', label: 'Index Order', icon: Columns3 },
               { id: 'preview', label: 'Live Preview', icon: Eye },
               { id: 'cards', label: `Summary Cards (${summaryCards.length})`, icon: BarChart3 },
             ] as const
@@ -313,7 +321,17 @@ export const CustomStructureBuilderPanel: React.FC<CustomStructureBuilderPanelPr
         </div>
       )}
 
-      {/* Tab 2: Live Form Preview */}
+      {/* Tab 2: Index Column Order & Default Sort/Group */}
+      {tab === 'index' && (
+        <IndexOrderPanel
+          fields={fields}
+          viewConfig={viewConfig}
+          onChangeViewConfig={(next) => onChangeViewConfig?.(next)}
+          accentColor={accentColor}
+        />
+      )}
+
+      {/* Tab 3: Live Form Preview */}
       {tab === 'preview' && (
         <BuilderLivePreview
           projectId={projectId}

@@ -3,8 +3,13 @@ import { motion } from 'framer-motion';
 import { AlertTriangle, Loader2, Save, Sliders, X } from 'lucide-react';
 import { customModuleService } from '../../../services/customModule.service';
 import { getAccentContrastColor } from '../../../services/accentTheme.service';
+import { PageBranchLoader } from '../../common/TerminalModuleLoader';
 import type { ProjectSubmodule } from '../../../types/module';
-import type { CustomFieldSchema, CustomSummaryCard } from '../../../types/customModule';
+import type {
+  CustomFieldSchema,
+  CustomModuleViewConfig,
+  CustomSummaryCard,
+} from '../../../types/customModule';
 import { CustomStructureBuilderPanel } from './CustomStructureBuilderPanel';
 
 interface CustomInputsBuilderDrawerProps {
@@ -29,6 +34,7 @@ export const CustomInputsBuilderDrawer: React.FC<CustomInputsBuilderDrawerProps>
   const [entryPrefix, setEntryPrefix] = useState('CM');
   const [fields, setFields] = useState<CustomFieldSchema[]>([]);
   const [summaryCards, setSummaryCards] = useState<CustomSummaryCard[]>([]);
+  const [viewConfig, setViewConfig] = useState<CustomModuleViewConfig>({});
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -48,6 +54,7 @@ export const CustomInputsBuilderDrawer: React.FC<CustomInputsBuilderDrawerProps>
         setEntryPrefix(res.data.definition.entryPrefix || 'CM');
         setFields(res.data.definition.fields || []);
         setSummaryCards(res.data.definition.summaryCards || []);
+        setViewConfig(res.data.definition.viewConfig || {});
       } else {
         setError(res.error || 'Failed to load custom inputs definition');
       }
@@ -65,6 +72,7 @@ export const CustomInputsBuilderDrawer: React.FC<CustomInputsBuilderDrawerProps>
       entryPrefix: entryPrefix || undefined,
       fields,
       summaryCards,
+      viewConfig,
     });
     setSaving(false);
 
@@ -158,9 +166,8 @@ export const CustomInputsBuilderDrawer: React.FC<CustomInputsBuilderDrawerProps>
           )}
 
           {loading ? (
-            <div className="h-[60vh] flex items-center justify-center gap-2 text-xs text-zinc-400">
-              <Loader2 size={16} className="animate-spin" style={{ color: accentColor }} />
-              <span>Loading custom inputs...</span>
+            <div className="h-[60vh] flex items-center justify-center">
+              <PageBranchLoader fullScreen={false} accentColor={accentColor} />
             </div>
           ) : (
             <CustomStructureBuilderPanel
@@ -172,6 +179,8 @@ export const CustomInputsBuilderDrawer: React.FC<CustomInputsBuilderDrawerProps>
               onChangePrefix={setEntryPrefix}
               onChangeFields={setFields}
               onChangeSummaryCards={setSummaryCards}
+              viewConfig={viewConfig}
+              onChangeViewConfig={setViewConfig}
               accentColor={accentColor}
               columnHeightClass="h-[calc(100vh-195px)] min-h-[480px]"
             />

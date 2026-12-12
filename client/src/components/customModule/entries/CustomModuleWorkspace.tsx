@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { Layers, Plus, Sparkles } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { customModuleService } from '../../../services/customModule.service';
-import { useAccentTheme } from '../../../services/accentTheme.service';
+import { getAccentContrastColor, useAccentTheme } from '../../../services/accentTheme.service';
 import { useToast } from '../../../context/ToastContext';
 import { TestingPageHeader } from '../../testing/TestingPageHeader';
 import { TerminalModuleLoader } from '../../common/TerminalModuleLoader';
@@ -71,6 +72,8 @@ export const CustomModuleWorkspace: React.FC<CustomModuleWorkspaceProps> = ({
   const [filters, setFilters] = useState<SummaryCardFilterRule[]>([]);
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [groupBy, setGroupBy] = useState('none');
+  const [viewMode, setViewMode] = useState<'list' | 'cards'>('list');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<string[]>([]);
 
@@ -105,6 +108,9 @@ export const CustomModuleWorkspace: React.FC<CustomModuleWorkspaceProps> = ({
       }
       if (res.data.definition.viewConfig?.sortDir) {
         setSortDir(res.data.definition.viewConfig.sortDir);
+      }
+      if (res.data.definition.viewConfig?.groupBy) {
+        setGroupBy(res.data.definition.viewConfig.groupBy);
       }
     } else {
       toast.error(res.error || 'Failed to load module definition');
@@ -268,8 +274,10 @@ export const CustomModuleWorkspace: React.FC<CustomModuleWorkspaceProps> = ({
 
   const activeCardFilter = filters.length === 1 ? filters[0] : null;
 
+  const contrastTextColor = getAccentContrastColor(accentColor);
+
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+    <div className="p-4 sm:p-6 max-w-[1680px] mx-auto space-y-5">
       <TestingPageHeader
         projectId={projectId}
         activeKey="custom"
@@ -283,10 +291,207 @@ export const CustomModuleWorkspace: React.FC<CustomModuleWorkspaceProps> = ({
         hideCategory
         hideBadge
         showTabs={false}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingEntry(null);
+              setEntryModalOpen(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+            style={{ backgroundColor: accentColor, color: contrastTextColor }}
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Entry</span>
+          </button>
+        }
       />
 
-      <div className="space-y-4">
+      {/* Top Metric Summary Cards Row (full width, matching predefined modules) */}
+      <SummaryCardsRow
+        mode="kpi"
+        cards={definition.summaryCards}
+        results={summaryResults}
+        activeFilter={activeCardFilter}
+        onCardFilterToggle={(rule) => {
+          setPage(1);
+          setFilters(rule ? [rule] : []);
+        }}
+        onAddCard={() => {
+          setEditingCard(null);
+          setCardModalOpen(true);
+        }}
+        onEditCard={(card) => {
+          setEditingCard(card);
+          setCardModalOpen(true);
+        }}
+        onDeleteCard={(cardId) => {
+          handlePersistSummaryCards(
+            definition.summaryCards.filter((c) => c.id !== cardId)
+          );
+        }}
+        onMoveCard={(cardId, dir) => {
+          const sorted = [...definition.summaryCards].sort(
+            (a, b) => a.position - b.position
+          );
+          const idx = sorted.findIndex((c) => c.id === cardId);
+          const target = idx + dir;
+          if (idx < 0 || target < 0 || target >= sorted.length) return;
+          const [moved] = sorted.splice(idx, 1);
+          sorted.splice(target, 0, moved);
+          handlePersistSummaryCards(sorted);
+        }}
+        accentColor={accentColor}
+      />
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-9 min-w-0 space-y-4">
+          <CustomModuleToolbar
+            fields={definition.fields}
+            visibleColumns={visibleColumns}
+            onVisibleColumnsChange={handleVisibleColumnsChange}
+            search={search}
+            onSearchChange={(q) => {
+              setPage(1);
+              setSearch(q);
+            }}
+            filters={filters}
+            onFiltersChange={(rules) => {
+              setPage(1);
+              setFilters(rules);
+            }}
+            sortBy={sortBy}
+            sortDir={sortDir}
+            onSortChange={(nextBy, nextDir) => {
+              setSortBy(nextBy);
+              setSortDir(nextDir);
+            }}
+            groupBy={groupBy}
+            onGroupByChange={(nextGroup) => setGroupBy(nextGroup)}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            includeArchived={includeArchived}
+            onIncludeArchivedChange={(val) => {
+              setPage(1);
+              setIncludeArchived(val);
+            }}
+            onRefresh={() => {
+              loadEntries();
+              loadSummary();
+            }}
+            onCreateEntry={() => {
+              setEditingEntry(null);
+              setEntryModalOpen(true);
+            }}
+            accentColor={accentColor}
+          />
+
+          <CustomEntriesTable
+            entries={entries}
+            fields={definition.fields}
+            visibleColumns={visibleColumns}
+            resolvedRefs={resolvedRefs}
+            projectUsers={projectUsers}
+            page={page}
+            totalPages={totalPages}
+            total={totalEntries}
+            loading={loadingEntries}
+            accentColor={accentColor}
+            viewMode={viewMode}
+            groupBy={groupBy}
+            onPageChange={setPage}
+            onSelectEntry={openDetail}
+            onEditEntry={(e) => {
+              setEditingEntry(e);
+              setEntryModalOpen(true);
+            }}
+            onToggleArchive={handleToggleArchive}
+            onDeleteEntry={handleDeleteEntry}
+            onNavigateLink={(path) => navigate(path)}
+          />
+        </div>
+
+        <aside className="xl:col-span-3 space-y-4">
+          {/* Module Overview Card */}
+          <div className="rounded-2xl bg-[#111216] border border-[#27272A] p-4 sm:p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-white uppercase tracking-wider">
+                <Layers className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                <span>Module Overview</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[10px] font-semibold text-zinc-300">
+                {definition.entryPrefix}
+              </span>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-zinc-300">Entries Loaded</span>
+                  <span className="font-mono text-zinc-200 font-semibold">
+                    {entries.length} / {totalEntries}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-[#1C1E26] overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${totalEntries > 0 ? Math.min(100, Math.round((entries.length / totalEntries) * 100)) : 0}%`,
+                      backgroundColor: accentColor,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1 border-t border-[#27272A]/70">
+                <span>Configured Fields</span>
+                <span className="font-mono text-zinc-200">{definition.fields.length}</span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <span>Visible Columns</span>
+                <span className="font-mono text-zinc-200">{visibleColumns.length}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions Card */}
+          <div className="rounded-2xl bg-[#111216] border border-[#27272A] p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 className="text-xs font-semibold text-white uppercase tracking-wider">
+              Quick Actions
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingEntry(null);
+                  setEntryModalOpen(true);
+                }}
+                className="flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl bg-[#161820] border border-[#27272A] hover:border-zinc-500 text-zinc-300 hover:text-white transition-all cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                <span className="text-[10px] font-medium">New Entry</span>
+                <span className="text-[9px] font-mono text-zinc-500">{definition.entryPrefix}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingCard(null);
+                  setCardModalOpen(true);
+                }}
+                className="flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl bg-[#161820] border border-[#27272A] hover:border-zinc-500 text-zinc-300 hover:text-white transition-all cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
+                <span className="text-[10px] font-medium">Summary Card</span>
+                <span className="text-[9px] font-mono text-zinc-500">
+                  {definition.summaryCards.length} active
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Distribution Summary Cards (select_breakdown) */}
           <SummaryCardsRow
+            mode="breakdown"
             cards={definition.summaryCards}
             results={summaryResults}
             activeFilter={activeCardFilter}
@@ -320,64 +525,7 @@ export const CustomModuleWorkspace: React.FC<CustomModuleWorkspaceProps> = ({
             }}
             accentColor={accentColor}
           />
-
-          <CustomModuleToolbar
-            fields={definition.fields}
-            visibleColumns={visibleColumns}
-            onVisibleColumnsChange={handleVisibleColumnsChange}
-            search={search}
-            onSearchChange={(q) => {
-              setPage(1);
-              setSearch(q);
-            }}
-            filters={filters}
-            onFiltersChange={(rules) => {
-              setPage(1);
-              setFilters(rules);
-            }}
-            sortBy={sortBy}
-            sortDir={sortDir}
-            onSortChange={(nextBy, nextDir) => {
-              setSortBy(nextBy);
-              setSortDir(nextDir);
-            }}
-            includeArchived={includeArchived}
-            onIncludeArchivedChange={(val) => {
-              setPage(1);
-              setIncludeArchived(val);
-            }}
-            onRefresh={() => {
-              loadEntries();
-              loadSummary();
-            }}
-            onCreateEntry={() => {
-              setEditingEntry(null);
-              setEntryModalOpen(true);
-            }}
-            accentColor={accentColor}
-          />
-
-          <CustomEntriesTable
-            entries={entries}
-            fields={definition.fields}
-            visibleColumns={visibleColumns}
-            resolvedRefs={resolvedRefs}
-            projectUsers={projectUsers}
-            page={page}
-            totalPages={totalPages}
-            total={totalEntries}
-            loading={loadingEntries}
-            accentColor={accentColor}
-            onPageChange={setPage}
-            onSelectEntry={openDetail}
-            onEditEntry={(e) => {
-              setEditingEntry(e);
-              setEntryModalOpen(true);
-            }}
-            onToggleArchive={handleToggleArchive}
-            onDeleteEntry={handleDeleteEntry}
-            onNavigateLink={(path) => navigate(path)}
-          />
+        </aside>
       </div>
 
       {cardModalOpen && (

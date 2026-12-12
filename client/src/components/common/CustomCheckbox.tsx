@@ -18,6 +18,7 @@ export interface CustomCheckboxProps {
   name?: string;
   'aria-label'?: string;
   title?: string;
+  strikethrough?: boolean;
 }
 
 export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
@@ -35,6 +36,7 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
   name,
   'aria-label': ariaLabel,
   title,
+  strikethrough = false,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -49,7 +51,8 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
   const boxSizeClasses = size === 'sm' ? 'w-3.5 h-3.5 rounded-[4px]' : 'w-4 h-4 rounded-[5px]';
   const iconSize = size === 'sm' ? 10 : 11;
 
-  const handleClick = (e: React.MouseEvent) => {
+  const triggerToggle = (e: React.SyntheticEvent) => {
+    e.preventDefault();
     if (stopPropagation) {
       e.stopPropagation();
     }
@@ -68,21 +71,27 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
     }
   };
 
-  const checkboxBox = (
-    <div
-      role="checkbox"
-      aria-checked={indeterminate ? 'mixed' : checked}
-      aria-label={ariaLabel || (typeof label === 'string' ? label : undefined)}
-      tabIndex={disabled ? -1 : 0}
-      onKeyDown={handleKeyDown}
-      onClick={handleClick}
-      title={title}
+  const checkboxVisual = (standaloneInteractive: boolean) => (
+    <motion.span
+      animate={isActive ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      {...(standaloneInteractive
+        ? {
+            role: 'checkbox' as const,
+            'aria-checked': indeterminate ? ('mixed' as const) : checked,
+            'aria-label': ariaLabel || (typeof label === 'string' ? label : undefined),
+            tabIndex: disabled ? -1 : 0,
+            onKeyDown: handleKeyDown,
+            onClick: triggerToggle,
+            title,
+          }
+        : {})}
       style={{
         backgroundColor: isActive ? accentColor : '#0E1015',
         borderColor: isActive ? accentColor : '#2E313D',
-        boxShadow: isActive ? `0 0 8px ${accentColor}30` : undefined,
+        boxShadow: isActive ? `0 0 10px ${accentColor}38` : undefined,
       }}
-      className={`relative inline-flex items-center justify-center shrink-0 border transition-all duration-150 outline-none select-none ${boxSizeClasses} ${
+      className={`relative inline-flex items-center justify-center shrink-0 border transition-colors duration-150 outline-none select-none ${boxSizeClasses} ${
         disabled
           ? 'opacity-40 cursor-not-allowed'
           : 'cursor-pointer hover:border-zinc-400 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111216]'
@@ -94,16 +103,11 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
         id={id}
         name={name}
         checked={checked}
+        readOnly
         disabled={disabled}
         aria-hidden="true"
         tabIndex={-1}
-        onChange={(e) => {
-          if (stopPropagation) {
-            e.stopPropagation();
-          }
-          onChange?.(e.target.checked);
-        }}
-        className="sr-only"
+        className="sr-only pointer-events-none"
       />
 
       <AnimatePresence initial={false}>
@@ -133,29 +137,47 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </div>
+    </motion.span>
   );
 
   if (!label && !sublabel) {
-    return checkboxBox;
+    return checkboxVisual(true);
   }
 
   return (
-    <label
-      onClick={(e) => {
-        if (stopPropagation) {
-          e.stopPropagation();
-        }
-      }}
-      className={`inline-flex items-center gap-2 select-none ${
+    <div
+      role="checkbox"
+      aria-checked={indeterminate ? 'mixed' : checked}
+      aria-label={ariaLabel || (typeof label === 'string' ? label : undefined)}
+      tabIndex={disabled ? -1 : 0}
+      title={title}
+      onClick={triggerToggle}
+      onKeyDown={handleKeyDown}
+      className={`inline-flex items-center gap-2 select-none outline-none ${
         disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
       } ${className}`}
     >
-      {checkboxBox}
-      <div className="flex flex-col">
+      {checkboxVisual(false)}
+      <div className="flex flex-col min-w-0">
         {label && (
-          <span className="text-xs text-zinc-300 hover:text-white transition-colors">
-            {label}
+          <span
+            className={`relative inline-block w-fit text-xs transition-colors duration-200 ${
+              strikethrough && checked ? 'text-zinc-500' : 'text-zinc-300 hover:text-white'
+            }`}
+          >
+            <span>{label}</span>
+            {strikethrough && (
+              <motion.span
+                initial={false}
+                animate={{
+                  scaleX: checked ? 1 : 0,
+                  opacity: checked ? 0.9 : 0,
+                }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                style={{ originX: 0, backgroundColor: accentColor }}
+                className="pointer-events-none absolute left-0 right-0 top-1/2 h-[1.5px] -translate-y-1/2 rounded-full"
+              />
+            )}
           </span>
         )}
         {sublabel && (
@@ -164,9 +186,8 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
           </span>
         )}
       </div>
-    </label>
+    </div>
   );
 };
 
 export default CustomCheckbox;
-

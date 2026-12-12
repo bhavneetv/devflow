@@ -32,7 +32,7 @@ export const RequirementsSlideOver: React.FC = () => {
   const location = useLocation();
   const { currentOrganization } = useOrganization();
   const { user } = useAuth();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'attention' | 'recent' | 'all'>('attention');
@@ -320,8 +320,8 @@ export const RequirementsSlideOver: React.FC = () => {
                   setIsOpen(false);
                   navigate('/requirements/new');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-black transition-all hover:brightness-110 active:scale-95 shadow-sm"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:brightness-110 active:scale-95 shadow-sm"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 <Plus size={13} strokeWidth={2.5} />
                 <span>New Spec</span>

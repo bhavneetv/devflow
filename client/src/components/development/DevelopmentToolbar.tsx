@@ -106,7 +106,7 @@ export const DevelopmentToolbar: React.FC<DevelopmentToolbarProps> = ({
   canEditTasks,
   onCreateTask,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSortGroupOpen, setIsSortGroupOpen] = useState(false);
   const [isGroupByHovered, setIsGroupByHovered] = useState(false);
@@ -453,8 +453,8 @@ export const DevelopmentToolbar: React.FC<DevelopmentToolbarProps> = ({
               <ListFilter size={15} style={activeFilterCount > 0 ? { color: accentColor } : undefined} />
               {activeFilterCount > 0 && (
                 <span
-                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold text-white flex items-center justify-center shadow-md border border-[#111216]"
-                  style={{ backgroundColor: accentColor }}
+                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold flex items-center justify-center shadow-md border border-[#111216]"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {activeFilterCount}
                 </span>
@@ -477,8 +477,8 @@ export const DevelopmentToolbar: React.FC<DevelopmentToolbarProps> = ({
                       <span className="font-semibold text-white">Filter Tasks</span>
                       {activeFilterCount > 0 && (
                         <span
-                          className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold text-white shadow-sm"
-                          style={{ backgroundColor: accentColor }}
+                          className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold shadow-sm"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           {activeFilterCount} active
                         </span>
@@ -588,8 +588,8 @@ export const DevelopmentToolbar: React.FC<DevelopmentToolbarProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsFilterOpen(false)}
-                      className="px-4 py-1.5 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-                      style={{ backgroundColor: accentColor }}
+                      className="px-4 py-1.5 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+                      style={{ backgroundColor: accentColor, color: contrastTextColor }}
                     >
                       Apply
                     </button>
@@ -855,9 +855,10 @@ export const DevelopmentToolbar: React.FC<DevelopmentToolbarProps> = ({
             <button
               type="button"
               onClick={onCreateTask}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-medium text-xs text-white shadow-lg transition-all cursor-pointer hover:brightness-110"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-medium text-xs shadow-lg transition-all cursor-pointer hover:brightness-110"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 4px 14px -3px ${accentColor}66`,
               }}
             >

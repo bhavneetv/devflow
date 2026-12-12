@@ -22,7 +22,7 @@ import { cn } from '../../lib/utils';
 
 export const PublicWhiteboardView: React.FC = () => {
   const { token } = useParams<{ token: string }>();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [shareConfig, setShareConfig] = useState<WhiteboardShareConfig | null>(() =>
     token ? getShareConfig(token) : null
@@ -85,8 +85,8 @@ export const PublicWhiteboardView: React.FC = () => {
         </p>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
-          style={{ backgroundColor: accentColor }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg transition-transform active:scale-95 cursor-pointer"
+          style={{ backgroundColor: accentColor, color: contrastTextColor }}
         >
           <ArrowLeft size={14} />
           <span>Go to DevFlow Home</span>

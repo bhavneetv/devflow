@@ -44,7 +44,7 @@ export const CommitCompletionModal: React.FC<CommitCompletionModalProps> = ({
   onCancel,
   onConfirm,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [repos, setRepos] = useState<GitRepositoryConnectionItem[]>([]);
   const [selectedRepoId, setSelectedRepoId] = useState<string>('');
   const [branches, setBranches] = useState<Array<{ name: string; isDefault: boolean }>>([]);
@@ -502,8 +502,8 @@ export const CommitCompletionModal: React.FC<CommitCompletionModalProps> = ({
                 type="button"
                 disabled={isSubmitting || !effectiveCommit}
                 onClick={() => effectiveCommit && onConfirm(effectiveCommit)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] disabled:opacity-45 cursor-pointer"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-45 cursor-pointer"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 {isSubmitting ? (
                   <Loader2 size={13} className="animate-spin" />

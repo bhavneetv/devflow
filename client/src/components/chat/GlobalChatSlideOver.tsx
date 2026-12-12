@@ -46,7 +46,7 @@ export const GlobalChatSlideOver: React.FC = () => {
 
   const { user } = useAuth();
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const shouldReduceMotion = useReducedMotion();
 
   const [conversations, setConversations] = useState<TeamConversation[]>([]);
@@ -410,8 +410,8 @@ export const GlobalChatSlideOver: React.FC = () => {
                     style={{ backgroundColor: accentColor }}
                   />
                   <span
-                    className="relative inline-flex rounded-full h-4 w-4 text-[9px] font-bold text-white items-center justify-center"
-                    style={{ backgroundColor: accentColor }}
+                    className="relative inline-flex rounded-full h-4 w-4 text-[9px] font-bold items-center justify-center"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {unreadTotal}
                   </span>

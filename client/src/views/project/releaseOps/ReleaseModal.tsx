@@ -54,7 +54,7 @@ export const ReleaseModal: React.FC<ReleaseModalProps> = ({
   onClose,
   onSaved,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
 
   const [version, setVersion] = useState('');
@@ -564,8 +564,8 @@ export const ReleaseModal: React.FC<ReleaseModalProps> = ({
                 type="submit"
                 form="release-form"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
                 <span>{saving ? 'Saving...' : editingRelease ? 'Update Release' : 'Create Release'}</span>

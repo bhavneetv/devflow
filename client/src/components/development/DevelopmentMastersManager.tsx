@@ -47,7 +47,7 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
   onToggleShowArchived,
   onRefreshAll,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   // Quick create modal
   const [createMode, setCreateMode] = useState<'module' | 'submodule' | null>(null);
@@ -337,8 +337,8 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
                     setCreateParentMod(null);
                     setCreateMode('module');
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#0A0B10] cursor-pointer hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Plus size={14} />
                   <span>New Module</span>
@@ -391,8 +391,8 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
                             <button
                               type="button"
                               onClick={() => handleRenameModule(mod.id)}
-                              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#0A0B10] cursor-pointer"
-                              style={{ backgroundColor: accentColor }}
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               Save
                             </button>
@@ -515,8 +515,8 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
                                   <button
                                     type="button"
                                     onClick={() => handleRenameSubmodule(sub.id)}
-                                    className="px-2 py-0.5 rounded text-[11px] font-semibold text-[#0A0B10] cursor-pointer"
-                                    style={{ backgroundColor: accentColor }}
+                                    className="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+                                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                                   >
                                     Save
                                   </button>
@@ -710,8 +710,8 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
               <button
                 type="submit"
                 disabled={isSavingSettings}
-                className="w-full py-2.5 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all cursor-pointer hover:brightness-110 disabled:opacity-50"
-                style={{ backgroundColor: accentColor }}
+                className="w-full py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer hover:brightness-110 disabled:opacity-50"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 {isSavingSettings ? 'Saving Settings...' : 'Save Configuration'}
               </button>
@@ -777,8 +777,8 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
                 <button
                   type="button"
                   onClick={handleMoveSubmodule}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   Move Submodule
                 </button>
@@ -826,8 +826,8 @@ export const DevelopmentMastersManager: React.FC<DevelopmentMastersManagerProps>
                 <button
                   type="button"
                   onClick={handleMigrateSubmodule}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   Migrate & Archive
                 </button>

@@ -70,7 +70,7 @@ export const CategoryManageModal: React.FC<CategoryManageModalProps> = ({
   onCategoryCreated,
 }) => {
   const [name, setName] = useState('');
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [parentFolderId, setParentFolderId] = useState<number | null>(initialParentId);
   const [selectedIcon, setSelectedIcon] = useState('Folder');
   const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0].hex);
@@ -294,8 +294,8 @@ export const CategoryManageModal: React.FC<CategoryManageModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all shadow-sm disabled:opacity-50 cursor-pointer hover:brightness-110"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm disabled:opacity-50 cursor-pointer hover:brightness-110"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               {isSubmitting ? (
                 <>

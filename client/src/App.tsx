@@ -6,6 +6,7 @@ import { NavigationProvider } from './context/NavigationContext';
 import { ChatProvider } from './context/ChatContext';
 import { OrganizationProvider, useOrganization } from './context/OrganizationContext';
 import { ToastProvider } from './context/ToastContext';
+import { PageBranchLoader } from './components/common/TerminalModuleLoader';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { OverviewView } from './views/OverviewView';
 import { InboxView } from './views/InboxView';
@@ -71,11 +72,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const { isAuthenticated, isLoading, isOnboardingCompleted } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#08090B] flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <PageBranchLoader fullScreen />;
   }
 
   if (!isAuthenticated) {
@@ -94,11 +91,7 @@ const RootOrganizationRoute: React.FC = () => {
   const { currentOrganization, organizations, isLoading } = useOrganization();
 
   if (isLoading) {
-    return (
-      <div className="min-h-[500px] flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <PageBranchLoader fullScreen={false} />;
   }
 
   if (organizations.length === 0) {

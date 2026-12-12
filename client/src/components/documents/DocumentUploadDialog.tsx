@@ -84,7 +84,7 @@ export const DocumentUploadDialog: React.FC<DocumentUploadDialogProps> = ({
   initialCategoryId,
   onUploadSuccess,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [targetFolderId, setTargetFolderId] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -536,8 +536,8 @@ export const DocumentUploadDialog: React.FC<DocumentUploadDialogProps> = ({
               type="button"
               onClick={startUpload}
               disabled={isUploading || pendingCount === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all shadow-sm disabled:opacity-50 cursor-pointer hover:brightness-110"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm disabled:opacity-50 cursor-pointer hover:brightness-110"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               {isUploading ? (
                 <>

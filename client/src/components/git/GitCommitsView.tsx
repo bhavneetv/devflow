@@ -44,7 +44,7 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({
   initialRepoId,
 }) => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [repositories, setRepositories] = useState<GitRepositoryConnectionItem[]>([]);
   const [selectedRepoId, setSelectedRepoId] = useState<number | null>(initialRepoId || null);
@@ -326,10 +326,10 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({
                   className={cn(
                     'p-1.5 rounded-lg transition-all cursor-pointer',
                     viewMode === 'grid'
-                      ? 'text-black shadow-sm font-bold'
+                      ? 'shadow-sm font-bold'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   )}
-                  style={viewMode === 'grid' ? { backgroundColor: accentColor } : {}}
+                  style={viewMode === 'grid' ? { backgroundColor: accentColor, color: contrastTextColor } : {}}
                   title="Grid / Card view"
                 >
                   <LayoutGrid size={15} />
@@ -340,10 +340,10 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({
                   className={cn(
                     'p-1.5 rounded-lg transition-all cursor-pointer',
                     viewMode === 'list'
-                      ? 'text-black shadow-sm font-bold'
+                      ? 'shadow-sm font-bold'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   )}
-                  style={viewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                  style={viewMode === 'list' ? { backgroundColor: accentColor, color: contrastTextColor } : {}}
                   title="List view"
                 >
                   <List size={15} />
@@ -755,8 +755,8 @@ export const GitCommitsView: React.FC<GitCommitsViewProps> = ({
                       const cur = commits.find((c) => c.sha === focusedDetail.sha);
                       if (cur) setLinkingCommit(cur);
                     }}
-                    className="w-full h-9 rounded-xl text-black font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer hover:brightness-110 active:scale-[0.98]"
-                    style={{ backgroundColor: accentColor }}
+                    className="w-full h-9 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer hover:brightness-110 active:scale-[0.98]"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     <Link2 size={13} />
                     <span>Link Commit to Task / Requirement</span>

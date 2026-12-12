@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Minus } from 'lucide-react';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 export interface CustomCheckboxProps {
   checked?: boolean;
@@ -113,7 +114,8 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.5, opacity: 0 }}
             transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center justify-center text-white"
+            className="flex items-center justify-center"
+            style={{ color: getAccentContrastColor(accentColor) }}
           >
             <Minus size={iconSize} strokeWidth={3.2} />
           </motion.div>
@@ -124,7 +126,8 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.5, opacity: 0 }}
             transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center justify-center text-white"
+            className="flex items-center justify-center"
+            style={{ color: getAccentContrastColor(accentColor) }}
           >
             <Check size={iconSize} strokeWidth={3.2} />
           </motion.div>

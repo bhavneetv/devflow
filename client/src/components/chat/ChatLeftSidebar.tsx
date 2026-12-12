@@ -99,7 +99,7 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
   } = useChat();
 
   const { currentOrganization } = useOrganization();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -482,8 +482,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
                     <button
                       type="submit"
                       disabled={!newTopicName.trim() || isSubmittingTopic}
-                      className="px-2.5 py-1 text-[11px] font-semibold text-white rounded-lg transition-all disabled:opacity-50 cursor-pointer shadow-sm"
-                      style={{ backgroundColor: accentColor }}
+                      className="px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+                      style={{ backgroundColor: accentColor, color: contrastTextColor }}
                     >
                       {isSubmittingTopic ? 'Creating...' : 'Create'}
                     </button>
@@ -524,8 +524,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
 
                       {channel.unreadCount > 0 && (
                         <span
-                          className="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white shrink-0 shadow-xs"
-                          style={{ backgroundColor: accentColor }}
+                          className="px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0 shadow-xs"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           {channel.unreadCount}
                         </span>
@@ -625,8 +625,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
                           <button
                             type="submit"
                             disabled={!newTopicName.trim()}
-                            className="px-2 py-0.5 text-[10px] font-semibold text-white rounded"
-                            style={{ backgroundColor: accentColor }}
+                            className="px-2 py-0.5 text-[10px] font-semibold rounded"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             Add
                           </button>
@@ -661,8 +661,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
                           </div>
                           {channel.unreadCount > 0 && (
                             <span
-                              className="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white shrink-0"
-                              style={{ backgroundColor: accentColor }}
+                              className="px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               {channel.unreadCount}
                             </span>
@@ -802,8 +802,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
                           <button
                             type="submit"
                             disabled={!newTopicName.trim()}
-                            className="px-2 py-0.5 text-[10px] font-semibold text-white rounded"
-                            style={{ backgroundColor: accentColor }}
+                            className="px-2 py-0.5 text-[10px] font-semibold rounded"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             Add
                           </button>
@@ -838,8 +838,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
                           </div>
                           {channel.unreadCount > 0 && (
                             <span
-                              className="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white shrink-0"
-                              style={{ backgroundColor: accentColor }}
+                              className="px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               {channel.unreadCount}
                             </span>
@@ -936,8 +936,8 @@ export const ChatLeftSidebar: React.FC<ChatLeftSidebarProps> = ({
                         </div>
                         {conv.unreadCount > 0 && (
                           <span
-                            className="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white shrink-0"
-                            style={{ backgroundColor: accentColor }}
+                            className="px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             {conv.unreadCount}
                           </span>

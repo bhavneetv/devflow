@@ -391,7 +391,7 @@ export const DefectDrawer: React.FC<DefectDrawerProps> = ({
   onArchived,
   onStatusChanged,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { goToSubmodule } = useTestingNavigation(projectId);
 
@@ -1026,8 +1026,8 @@ export const DefectDrawer: React.FC<DefectDrawerProps> = ({
                 <button
                   type="submit"
                   disabled={!gitRecordId || linkingGit}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md disabled:opacity-50 cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold shadow-md disabled:opacity-50 cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {linkingGit ? 'Linking...' : 'Link Record'}
                 </button>

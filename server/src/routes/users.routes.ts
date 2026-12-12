@@ -199,6 +199,31 @@ usersRouter.put('/profile', async (req: Request, res: Response) => {
       }
     }
 
+    if (data.accentColor !== undefined && data.accentColor !== null) {
+      const hexMatch = /^#([0-9A-Fa-f]{6})$/.exec(data.accentColor.trim());
+      if (!hexMatch) {
+        return res.status(400).json({
+          success: false,
+          error: 'Accent color must be a valid 6-digit hex code.',
+        });
+      }
+      const intVal = parseInt(hexMatch[1], 16);
+      const toLin = (c: number) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      const lum =
+        0.2126 * toLin((intVal >> 16) & 255) +
+        0.7152 * toLin((intVal >> 8) & 255) +
+        0.0722 * toLin(intVal & 255);
+      if (lum < 0.04) {
+        return res.status(400).json({
+          success: false,
+          error: 'Pure black or near-black accent colors are not allowed.',
+        });
+      }
+    }
+
     const updated = await prisma.user.update({
       where: { id: currentUser.id },
       data: {

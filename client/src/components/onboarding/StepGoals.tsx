@@ -14,6 +14,7 @@ import {
   WORKSPACE_TYPES,
   WorkspaceTypeOption,
 } from '../../types/onboarding';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 interface StepGoalsProps {
   data: OnboardingData;
@@ -84,8 +85,8 @@ export const StepGoals: React.FC<StepGoalsProps> = ({ data, onChange }) => {
                   </div>
                   {isSelected && (
                     <div
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-zinc-950 shadow"
-                      style={{ backgroundColor: data.accentColor }}
+                      className="w-5 h-5 rounded-full flex items-center justify-center shadow"
+                      style={{ backgroundColor: data.accentColor, color: getAccentContrastColor(data.accentColor) }}
                     >
                       <Check size={12} strokeWidth={3} />
                     </div>

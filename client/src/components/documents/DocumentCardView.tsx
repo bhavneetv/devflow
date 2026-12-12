@@ -75,7 +75,7 @@ export const DocumentCardView: React.FC<DocumentCardViewProps> = ({
   onDeleteDocument,
   density = 'comfortable',
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [menuState, setMenuState] = useState<{
     doc: ProjectDocument;
     top: number;
@@ -151,11 +151,10 @@ export const DocumentCardView: React.FC<DocumentCardViewProps> = ({
                 }}
                 className={cn(
                   'w-5 h-5 rounded border flex items-center justify-center transition-all cursor-pointer',
-                  isSelected
-                    ? 'text-[#0A0B10]'
-                    : 'bg-zinc-900/80 border-zinc-700/80 text-transparent opacity-0 group-hover:opacity-100 hover:border-zinc-500'
+                  !isSelected &&
+                    'bg-zinc-900/80 border-zinc-700/80 text-transparent opacity-0 group-hover:opacity-100 hover:border-zinc-500'
                 )}
-                style={isSelected ? { backgroundColor: accentColor, borderColor: accentColor } : undefined}
+                style={isSelected ? { backgroundColor: accentColor, borderColor: accentColor, color: contrastTextColor } : undefined}
               >
                 <Check size={12} className={isSelected ? 'opacity-100' : 'opacity-0'} />
               </button>

@@ -1031,7 +1031,7 @@ const CHAIN_LEGEND: Array<{ key: NodeStatus; label: string; dot: string; node: s
 export const ProjectOverviewView: React.FC = () => {
   const { id, projectId: paramProjectId } = useParams<{ id?: string; projectId?: string }>();
   const projectId = paramProjectId || id || '';
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { setIsCreateOpen, selectProject } = useNavigation();
   const { layout, update, reset } = useProjectLayout(projectId);
 
@@ -1876,7 +1876,7 @@ export const ProjectOverviewView: React.FC = () => {
                     {prefs.timelineZoom === 'half' ? t.toLocaleDateString('en-US', { month: 'short' }) : fmtShort(t)}
                   </span>
                 ))}
-              <span className="absolute bottom-1.5 -translate-x-1/2 text-[9px] font-mono font-bold px-1 rounded" style={{ left: `${todayPct}%`, backgroundColor: accentColor, color: '#0A0B10' }}>
+              <span className="absolute bottom-1.5 -translate-x-1/2 text-[9px] font-mono font-bold px-1 rounded" style={{ left: `${todayPct}%`, backgroundColor: accentColor, color: contrastTextColor }}>
                 TODAY
               </span>
             </div>
@@ -2625,7 +2625,7 @@ export const ProjectOverviewView: React.FC = () => {
               <SlidersHorizontal size={13} className="text-zinc-400" />
               <span className="hidden sm:inline">Customize</span>
             </button>
-            <button type="button" onClick={() => setIsCreateOpen(true)} className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[12px] font-semibold text-[#0A0B10] transition-all hover:brightness-110 cursor-pointer" style={{ backgroundColor: accentColor, boxShadow: `0 2px 10px ${accentColor}25` }}>
+            <button type="button" onClick={() => setIsCreateOpen(true)} className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[12px] font-semibold transition-all hover:brightness-110 cursor-pointer" style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 2px 10px ${accentColor}25` }}>
               <Plus size={14} />
               <span>New Issue</span>
             </button>

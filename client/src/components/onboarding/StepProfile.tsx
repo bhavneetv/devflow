@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Smile,
@@ -365,8 +366,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
             {initials}
             {data.avatarType === 'initials' && (
               <div
-                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                style={{ backgroundColor: data.accentColor }}
+                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                style={{ backgroundColor: data.accentColor, color: getAccentContrastColor(data.accentColor) }}
               >
                 <Check size={8} strokeWidth={3} />
               </div>
@@ -399,8 +400,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
                 <IconComponent size={14} strokeWidth={2.2} />
                 {isSelected && (
                   <div
-                    className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                    style={{ backgroundColor: data.accentColor }}
+                    className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                    style={{ backgroundColor: data.accentColor, color: getAccentContrastColor(data.accentColor) }}
                   >
                     <Check size={8} strokeWidth={3} />
                   </div>
@@ -433,8 +434,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
               )}
               {isCurrentMoreIcon && (
                 <div
-                  className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                  style={{ backgroundColor: data.accentColor }}
+                  className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                  style={{ backgroundColor: data.accentColor, color: getAccentContrastColor(data.accentColor) }}
                 >
                   <Check size={8} strokeWidth={3} />
                 </div>
@@ -518,8 +519,8 @@ export const StepProfile: React.FC<StepProfileProps> = ({
             )}
             {isImageUpload && (
               <div
-                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                style={{ backgroundColor: data.accentColor }}
+                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                style={{ backgroundColor: data.accentColor, color: getAccentContrastColor(data.accentColor) }}
               >
                 <Check size={8} strokeWidth={3} />
               </div>
@@ -643,7 +644,7 @@ export const StepProfile: React.FC<StepProfileProps> = ({
                   <Check
                     size={11}
                     strokeWidth={3}
-                    className="text-zinc-950 drop-shadow-sm"
+                    style={{ color: getAccentContrastColor(color.hex) }}
                   />
                 )}
               </button>

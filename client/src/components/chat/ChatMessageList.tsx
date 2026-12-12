@@ -35,7 +35,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [isScrolledUp, setIsScrolledUp] = useState(false);
   const [unreadCountBelow, setUnreadCountBelow] = useState(0);
@@ -233,8 +233,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 8 }}
             transition={{ type: 'spring', bounce: 0.2 }}
             onClick={() => scrollToBottom('smooth')}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white shadow-xl cursor-pointer transition-transform active:scale-95"
-            style={{ backgroundColor: accentColor }}
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-xl cursor-pointer transition-transform active:scale-95"
+            style={{ backgroundColor: accentColor, color: contrastTextColor }}
           >
             <ChevronDown size={14} />
             <span>

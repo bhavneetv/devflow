@@ -17,15 +17,61 @@ function getAuthHeaders(): Record<string, string> {
   };
 }
 
+const modulesMemoryCache = new Map<number, ProjectModule[]>();
+
+function cacheModulesForProject(projectId: number, modules: ProjectModule[]): void {
+  modulesMemoryCache.set(projectId, modules);
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(`devflow_project_modules_${projectId}`, JSON.stringify(modules));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function readCachedModulesForProject(projectId: number): ProjectModule[] {
+  const mem = modulesMemoryCache.get(projectId);
+  if (mem) return mem;
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = sessionStorage.getItem(`devflow_project_modules_${projectId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      modulesMemoryCache.set(projectId, parsed);
+      return parsed;
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return [];
+}
+
 export const projectModuleService = {
   // ─── Modules ─────────────────────────────────────────────────────────────
+
+  getCachedTargetName(projectId: number, moduleId?: number, submoduleId?: number): string {
+    const modules = readCachedModulesForProject(projectId);
+    for (const m of modules) {
+      if (moduleId && m.id === moduleId) return m.name;
+      if (submoduleId) {
+        const sub = m.submodules?.find((s) => s.id === submoduleId);
+        if (sub?.name) return sub.name;
+      }
+    }
+    return '';
+  },
 
   async getModules(projectId: number): Promise<{ success: boolean; data?: ProjectModule[]; error?: string }> {
     try {
       const res = await fetch(apiUrl(`/projects/${projectId}/modules`), {
         headers: getAuthHeaders(),
       });
-      return await res.json();
+      const json = await res.json();
+      if (json?.success && Array.isArray(json.data)) {
+        cacheModulesForProject(projectId, json.data);
+      }
+      return json;
     } catch (err: any) {
       return { success: false, error: err.message || 'Failed to fetch project modules' };
     }

@@ -171,7 +171,7 @@ export const DefectsView: React.FC<DefectsViewProps> = ({
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { projectModules } = useNavigation();
 
@@ -1028,12 +1028,12 @@ export const DefectsView: React.FC<DefectsViewProps> = ({
                 setEditingDefect(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               <span>Log Defect</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-black/30 border border-white/20">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-black/40 text-white border border-white/20">
                 ⇧D
               </kbd>
             </button>
@@ -1159,8 +1159,8 @@ export const DefectsView: React.FC<DefectsViewProps> = ({
                     <ListFilter size={15} style={activeFilterCount > 0 ? { color: accentColor } : undefined} />
                     {activeFilterCount > 0 && (
                       <span
-                        className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold text-white flex items-center justify-center shadow-md border border-[#111216]"
-                        style={{ backgroundColor: accentColor }}
+                        className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold flex items-center justify-center shadow-md border border-[#111216]"
+                        style={{ backgroundColor: accentColor, color: contrastTextColor }}
                       >
                         {activeFilterCount}
                       </span>
@@ -1184,8 +1184,8 @@ export const DefectsView: React.FC<DefectsViewProps> = ({
                             <span className="font-semibold text-white">Filter Defects</span>
                             {activeFilterCount > 0 && (
                               <span
-                                className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold text-white"
-                                style={{ backgroundColor: accentColor }}
+                                className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold"
+                                style={{ backgroundColor: accentColor, color: contrastTextColor }}
                               >
                                 {activeFilterCount} active
                               </span>
@@ -1309,8 +1309,8 @@ export const DefectsView: React.FC<DefectsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setIsFilterOpen(false)}
-                            className="px-4 py-1.5 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-                            style={{ backgroundColor: accentColor }}
+                            className="px-4 py-1.5 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             Apply
                           </button>
@@ -1685,12 +1685,12 @@ export const DefectsView: React.FC<DefectsViewProps> = ({
                     setEditingDefect(null);
                     setModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Log Defect</span>
-                  <kbd className="px-1 py-0.5 rounded text-[10px] font-mono bg-black/30 border border-white/20">
+                  <kbd className="px-1 py-0.5 rounded text-[10px] font-mono bg-black/40 text-white border border-white/20">
                     ⇧D
                   </kbd>
                 </button>

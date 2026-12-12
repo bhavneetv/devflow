@@ -72,7 +72,7 @@ export const TestSuitesView: React.FC<TestSuitesViewProps> = ({
   const { id, submoduleId: routeSubId } = useParams<{ id: string; submoduleId?: string }>();
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { goToSubmodule } = useTestingNavigation(projectId);
 
@@ -436,8 +436,8 @@ export const TestSuitesView: React.FC<TestSuitesViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg transition-all"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               New Test Suite
@@ -498,8 +498,8 @@ export const TestSuitesView: React.FC<TestSuitesViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               Create First Suite
@@ -632,8 +632,8 @@ export const TestSuitesView: React.FC<TestSuitesViewProps> = ({
                     type="button"
                     disabled={startingRun}
                     onClick={() => void handleStartRunFromSuite(suiteDetail)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white transition-all"
-                    style={{ backgroundColor: accentColor }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
                     {startingRun ? 'Starting...' : 'Run Suite'}
@@ -966,8 +966,8 @@ export const TestSuitesView: React.FC<TestSuitesViewProps> = ({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Check className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : editingSuite ? 'Save Changes' : 'Create Suite'}
@@ -1039,8 +1039,8 @@ export const TestSuitesView: React.FC<TestSuitesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleConfirmAddCases()}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   Save Case References ({addCasesSelection.length})
                 </button>

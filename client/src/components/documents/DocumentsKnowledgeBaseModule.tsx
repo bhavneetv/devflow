@@ -50,7 +50,7 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
   submoduleId,
   submoduleName,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor, isLightAccent } = useAccentTheme();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [dashboardData, setDashboardData] = useState<DocumentDashboardData | null>(null);
@@ -501,9 +501,10 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
           <button
             onClick={() => handleOpenUploadForFolder(selectedCategoryId ?? null)}
             disabled={isStorageUnlinked}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all cursor-pointer hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
               backgroundColor: accentColor,
+              color: contrastTextColor,
               boxShadow: `0 6px 18px -4px ${accentColor}55`,
             }}
           >
@@ -552,9 +553,10 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
               type="button"
               onClick={handleQuickRelink}
               disabled={isRelinking}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all cursor-pointer hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer hover:brightness-110 disabled:opacity-50"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 8px 20px -4px ${accentColor}55`,
               }}
             >
@@ -589,8 +591,9 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
                 }}
                 className={cn(
                   'relative z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap cursor-pointer text-[12px] select-none',
-                  isActive ? 'text-[#0A0B10]' : 'text-zinc-400 hover:text-zinc-200'
+                  !isActive && 'text-zinc-400 hover:text-zinc-200'
                 )}
+                style={isActive ? { color: contrastTextColor } : undefined}
               >
                 {isActive && (
                   <motion.div
@@ -603,14 +606,16 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
                     }}
                   />
                 )}
-                <Icon size={14} className={isActive ? 'text-[#0A0B10]' : 'text-zinc-500'} />
+                <Icon size={14} className={isActive ? undefined : 'text-zinc-500'} style={isActive ? { color: contrastTextColor } : undefined} />
                 <span>{tab.label}</span>
                 {tab.count !== undefined && tab.count > 0 && (
                   <span
                     className={cn(
                       'text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold',
                       isActive
-                        ? 'bg-black/15 text-[#0A0B10]'
+                        ? isLightAccent
+                          ? 'bg-black/15'
+                          : 'bg-black/25'
                         : 'bg-zinc-800/90 text-zinc-400'
                     )}
                   >
@@ -682,9 +687,10 @@ export const DocumentsKnowledgeBaseModule: React.FC<DocumentsKnowledgeBaseModule
             </span>
             <button
               onClick={() => handleOpenNewFolder(null)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all shadow-sm cursor-pointer hover:brightness-110"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-sm cursor-pointer hover:brightness-110"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 6px 18px -4px ${accentColor}50`,
               }}
             >

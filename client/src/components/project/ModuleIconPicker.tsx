@@ -50,6 +50,7 @@ import {
   LucideIcon,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 export interface IconOption {
   id: string;
@@ -253,8 +254,8 @@ export const ModuleIconPicker: React.FC<ModuleIconPickerProps> = ({
               <Icon size={15} strokeWidth={isSelected ? 2.3 : 1.9} />
               {isSelected && (
                 <div
-                  className="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow-sm ring-1 ring-[#0E0F14]"
-                  style={{ backgroundColor: accentColor }}
+                  className="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow-sm ring-1 ring-[#0E0F14]"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   <Check size={7} strokeWidth={3.5} />
                 </div>

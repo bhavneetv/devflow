@@ -52,7 +52,7 @@ export const ProjectGitHubLinker: React.FC<ProjectGitHubLinkerProps> = ({
   onRepoUnlinked,
 }) => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [loading, setLoading] = useState(true);
   const [connections, setConnections] = useState<GitProviderConnectionItem[]>([]);
@@ -491,8 +491,8 @@ export const ProjectGitHubLinker: React.FC<ProjectGitHubLinkerProps> = ({
 
               <Link
                 to={`/projects/${projectId}/git-overview`}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-white transition-opacity hover:opacity-90"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium transition-opacity hover:opacity-90"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 <span>Git Overview</span>
                 <ArrowRight size={13} />
@@ -550,8 +550,8 @@ export const ProjectGitHubLinker: React.FC<ProjectGitHubLinkerProps> = ({
               type="button"
               onClick={handleInitiateLink}
               disabled={isSubmittingAuth}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white shadow-sm transition-transform active:scale-95 cursor-pointer hover:opacity-95 disabled:opacity-50"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium shadow-sm transition-transform active:scale-95 cursor-pointer hover:opacity-95 disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               {isSubmittingAuth ? (
                 <>
@@ -654,8 +654,8 @@ export const ProjectGitHubLinker: React.FC<ProjectGitHubLinkerProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmittingAuth || !patInput.trim()}
-                  className="w-full py-2.5 px-3 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
-                  style={{ backgroundColor: accentColor }}
+                  className="w-full py-2.5 px-3 rounded-xl text-xs font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {isSubmittingAuth ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
                   <span>Connect & View Repositories</span>

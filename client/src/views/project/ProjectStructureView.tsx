@@ -38,7 +38,7 @@ import {
   AlertCircle,
   Columns,
 } from 'lucide-react';
-import { useAccentTheme } from '../../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { useToast } from '../../context/ToastContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { projectModuleService } from '../../services/projectModule.service';
@@ -63,7 +63,7 @@ interface ProjectStructureViewProps {
 }
 
 export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ projectId }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { refreshProjectModules } = useNavigation();
   const navigate = useNavigate();
@@ -687,8 +687,8 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
               setCreateModuleParent(null);
               setIsCreateModuleOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white shadow-sm transition-all cursor-pointer"
-            style={{ backgroundColor: accentColor }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            style={{ backgroundColor: accentColor, color: contrastTextColor }}
           >
             <Plus size={14} />
             <span>Create Module</span>
@@ -758,8 +758,8 @@ export const ProjectStructureView: React.FC<ProjectStructureViewProps> = ({ proj
                 setCreateModuleParent(null);
                 setIsCreateModuleOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white shadow-sm cursor-pointer"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold shadow-sm cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus size={14} />
               <span>Create your first module</span>
@@ -2020,8 +2020,8 @@ const CreateModuleModal: React.FC<CreateModuleModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold text-white shadow-sm transition-all cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? (
                 <>
@@ -2195,8 +2195,8 @@ const EditModuleModal: React.FC<EditModuleModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50 transition-all"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50 transition-all"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
@@ -2922,8 +2922,8 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
 
                               {isSelected && (
                                 <div
-                                  className="w-4 h-4 rounded-full flex items-center justify-center text-white shrink-0 shadow-xs"
-                                  style={{ backgroundColor: accentColor }}
+                                  className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 shadow-xs"
+                                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                                 >
                                   <Check size={9} strokeWidth={3.5} />
                                 </div>
@@ -3218,11 +3218,11 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
                             <div
                               className={cn(
                                 'w-4 h-4 rounded mt-0.5 flex items-center justify-center border shrink-0',
-                                isChecked ? 'text-white' : 'border-zinc-700 bg-zinc-800'
+                                !isChecked && 'border-zinc-700 bg-zinc-800'
                               )}
                               style={
                                 isChecked
-                                  ? { backgroundColor: accentColor, borderColor: accentColor }
+                                  ? { backgroundColor: accentColor, borderColor: accentColor, color: getAccentContrastColor(accentColor) }
                                   : undefined
                               }
                             >
@@ -3315,8 +3315,8 @@ const CreateSubmoduleModal: React.FC<CreateSubmoduleModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50 transition-all"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-lg text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50 transition-all"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? (
                 <>
@@ -3635,11 +3635,11 @@ const EditSubmoduleModal: React.FC<EditSubmoduleModalProps> = ({
                           <div
                             className={cn(
                               'w-4 h-4 rounded mt-0.5 flex items-center justify-center border shrink-0',
-                              isChecked ? 'text-white' : 'border-zinc-700 bg-zinc-800'
+                              !isChecked && 'border-zinc-700 bg-zinc-800'
                             )}
                             style={
                               isChecked
-                                ? { backgroundColor: accentColor, borderColor: accentColor }
+                                ? { backgroundColor: accentColor, borderColor: accentColor, color: getAccentContrastColor(accentColor) }
                                 : undefined
                             }
                           >
@@ -3693,8 +3693,8 @@ const EditSubmoduleModal: React.FC<EditSubmoduleModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className="px-4.5 py-2 rounded-lg text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50 transition-all"
-              style={{ backgroundColor: accentColor }}
+              className="px-4.5 py-2 rounded-lg text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50 transition-all"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
@@ -4028,8 +4028,8 @@ const DuplicateSubmoduleModal: React.FC<DuplicateSubmoduleModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: accentColor }}
+              className="px-4 py-2 rounded-lg text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? 'Duplicating...' : 'Duplicate Submodule'}
             </button>
@@ -4208,8 +4208,8 @@ const DuplicateModuleModal: React.FC<DuplicateModuleModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: accentColor }}
+              className="px-4 py-2 rounded-lg text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
             >
               {isSubmitting ? 'Duplicating...' : 'Duplicate Module'}
             </button>

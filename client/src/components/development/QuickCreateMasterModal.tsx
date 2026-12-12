@@ -50,7 +50,7 @@ export const QuickCreateMasterModal: React.FC<QuickCreateMasterModalProps> = ({
   onCreatedModule,
   onCreatedSubmodule,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [color, setColor] = useState(COLOR_SWATCHES[0]);
@@ -245,8 +245,8 @@ export const QuickCreateMasterModal: React.FC<QuickCreateMasterModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all cursor-pointer hover:brightness-110 disabled:opacity-50"
-                style={{ backgroundColor: accentColor }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer hover:brightness-110 disabled:opacity-50"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 {isSaving
                   ? 'Saving...'

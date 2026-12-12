@@ -31,7 +31,7 @@ export const DevelopmentCalendarView: React.FC<DevelopmentCalendarViewProps> = (
   tasks,
   onSelectTask,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -238,12 +238,12 @@ export const DevelopmentCalendarView: React.FC<DevelopmentCalendarViewProps> = (
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono ${
                       isToday
-                        ? 'font-bold text-[#0A0B10]'
+                        ? 'font-bold'
                         : cell.isCurrentMonth
                         ? 'text-zinc-300'
                         : 'text-zinc-600'
                     }`}
-                    style={isToday ? { backgroundColor: accentColor } : undefined}
+                    style={isToday ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
                   >
                     {cell.dayNum}
                   </span>

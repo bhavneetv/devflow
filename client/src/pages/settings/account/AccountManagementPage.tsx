@@ -24,7 +24,7 @@ const MANAGEMENT_CATEGORIES: SettingsCategory[] = [
 
 export const AccountManagementPage: React.FC = () => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [exportLoading, setExportLoading] = useState(false);
   const [lastExport, setLastExport] = useState<{
     downloadUrl: string;
@@ -106,9 +106,10 @@ export const AccountManagementPage: React.FC = () => {
                 type="button"
                 onClick={handleRequestExport}
                 disabled={exportLoading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-black font-semibold text-xs transition-colors flex-shrink-0 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition-colors flex-shrink-0 disabled:opacity-50"
                 style={{
                   backgroundColor: accentColor,
+                  color: contrastTextColor,
                   boxShadow: `0 2px 10px ${accentColor}40`,
                 }}
               >

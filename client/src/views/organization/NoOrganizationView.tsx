@@ -5,7 +5,7 @@ import { useAccentTheme } from '../../services/accentTheme.service';
 
 export const NoOrganizationView: React.FC = () => {
   const { setIsCreateModalOpen, setIsJoinModalOpen } = useOrganization();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   return (
     <div className="w-full min-h-[calc(100vh-80px)] flex flex-col animate-in fade-in duration-200">
@@ -39,8 +39,8 @@ export const NoOrganizationView: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 w-full">
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 h-10 px-6 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-sm font-semibold transition-all shadow-md cursor-pointer"
-              style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+              className="inline-flex items-center justify-center gap-2 h-10 px-6 rounded-xl hover:brightness-110 active:scale-[0.98] text-sm font-semibold transition-all shadow-md cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 4px 18px ${accentColor}35` }}
             >
               <Plus size={16} strokeWidth={2.5} />
               <span>Create new organization</span>

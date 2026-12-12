@@ -37,7 +37,7 @@ interface ProjectGitMemberMappingProps {
 
 export const ProjectGitMemberMapping: React.FC<ProjectGitMemberMappingProps> = ({ projectId }) => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [data, setData] = useState<GitMemberMappingData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -258,8 +258,8 @@ export const ProjectGitMemberMapping: React.FC<ProjectGitMemberMappingProps> = (
               setInputGitEmail('');
               setIsModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 transition-all shadow-md hover:brightness-110 cursor-pointer"
-            style={{ backgroundColor: accentColor }}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md hover:brightness-110 cursor-pointer"
+            style={{ backgroundColor: accentColor, color: contrastTextColor }}
           >
             <Plus size={14} />
             <span>Link Git Identity</span>
@@ -679,8 +679,8 @@ export const ProjectGitMemberMapping: React.FC<ProjectGitMemberMappingProps> = (
                   <button
                     type="submit"
                     disabled={savingMapping}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 shadow-md hover:brightness-110 transition-all cursor-pointer"
-                    style={{ backgroundColor: accentColor }}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md hover:brightness-110 transition-all cursor-pointer"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {savingMapping ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
                     <span>Save Link</span>

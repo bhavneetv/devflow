@@ -49,7 +49,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useOrganization } from '../../context/OrganizationContext';
-import { useAccentTheme } from '../../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { useToast } from '../../context/ToastContext';
 import { organizationService } from '../../services/organization.service';
 import { AnimatedSelect, SelectOption } from '../../components/settings/AnimatedSelect';
@@ -849,8 +849,8 @@ export const OrganizationMembersView: React.FC = () => {
           {isAdminOrOwner && (
             <button
               onClick={() => setIsInviteModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
-              style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+              className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 4px 18px ${accentColor}35` }}
             >
               <UserPlus size={16} strokeWidth={2.5} />
               <span>Invite member</span>
@@ -1317,10 +1317,10 @@ export const OrganizationMembersView: React.FC = () => {
                     onClick={() => setViewMode('card')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'card'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'card' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'card' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="Card view"
                   >
                     <LayoutGrid size={15} />
@@ -1330,10 +1330,10 @@ export const OrganizationMembersView: React.FC = () => {
                     onClick={() => setViewMode('list')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'list'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'list' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="List view"
                   >
                     <List size={15} />
@@ -2440,8 +2440,8 @@ export const OrganizationMembersView: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-[#27272A]">
               <div className="flex items-center gap-2.5">
                 <div
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-[#0A0B10]"
-                  style={{ backgroundColor: accentColor }}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   <UserPlus size={16} />
                 </div>
@@ -2671,11 +2671,11 @@ export const OrganizationMembersView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSendingInvite || !effectiveEmail}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] shadow-md disabled:opacity-50 transition-all cursor-pointer hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-md disabled:opacity-50 transition-all cursor-pointer hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   {isSendingInvite ? (
-                    <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <Send size={13} />
                   )}
@@ -2732,8 +2732,8 @@ export const OrganizationMembersView: React.FC = () => {
                 type="button"
                 onClick={handleChangeRole}
                 disabled={isUpdatingRole || newSelectedRole === memberToEditRole.role}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#0A0B10] disabled:opacity-50 shadow-md hover:brightness-110 cursor-pointer"
-                style={{ backgroundColor: accentColor }}
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold disabled:opacity-50 shadow-md hover:brightness-110 cursor-pointer"
+                style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
               >
                 {isUpdatingRole ? 'Saving...' : 'Update Role'}
               </button>
@@ -2798,8 +2798,8 @@ export const OrganizationMembersView: React.FC = () => {
                   type="button"
                   onClick={handleSendChat}
                   disabled={isSendingChat || !chatMessage.trim()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#0A0B10] disabled:opacity-50 shadow-md hover:brightness-110 cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold disabled:opacity-50 shadow-md hover:brightness-110 cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   {isSendingChat ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                   <span>Send Message</span>

@@ -47,7 +47,7 @@ interface SidebarOrderSettingsViewProps {
 }
 
 export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> = ({ projectId }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { refreshProjectModules, activeProject } = useNavigation();
 
@@ -1231,8 +1231,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
             <button
               type="button"
               onClick={() => handleOpenCreateModule(false)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer"
-              style={{ backgroundColor: accentColor }}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus size={13} />
               <span>+ Add Module</span>
@@ -1272,8 +1272,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
               {/* Virtual App Header Simulation */}
               <div className="flex items-center gap-2.5 pb-3 mb-3 border-b border-zinc-800/80">
                 <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0 font-bold text-xs shadow"
-                  style={{ backgroundColor: accentColor }}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold text-xs shadow"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <FolderKanban size={14} />
                 </div>
@@ -1854,8 +1854,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
               <div className="flex items-center justify-between p-4 border-b border-zinc-800">
                 <div className="flex items-center gap-2">
                   <div
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
-                    style={{ backgroundColor: accentColor }}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     <Plus size={15} />
                   </div>
@@ -1941,8 +1941,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
                   <button
                     type="submit"
                     disabled={isSaving || !moduleFormName.trim()}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 shadow-sm"
-                    style={{ backgroundColor: accentColor }}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {isSaving ? 'Creating...' : 'Create Module'}
                   </button>
@@ -2041,8 +2041,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
                   <button
                     type="submit"
                     disabled={isSaving || !editModuleFormName.trim()}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 shadow-sm"
-                    style={{ backgroundColor: accentColor }}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {isSaving ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -2174,8 +2174,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
                   <button
                     type="submit"
                     disabled={isSaving || !submoduleFormName.trim()}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 shadow-sm"
-                    style={{ backgroundColor: accentColor }}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {isSaving ? 'Adding...' : 'Add Submodule'}
                   </button>
@@ -2263,8 +2263,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
                   <button
                     type="submit"
                     disabled={isSaving || !editSubmoduleFormName.trim()}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50 shadow-sm"
-                    style={{ backgroundColor: accentColor }}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 shadow-sm"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {isSaving ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -2338,8 +2338,8 @@ export const SidebarOrderSettingsView: React.FC<SidebarOrderSettingsViewProps> =
                   type="button"
                   disabled={!moveTargetModuleId || isSaving}
                   onClick={handleConfirmMoveSubmodule}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {isSaving ? 'Moving...' : 'Move Submodule'}
                 </button>

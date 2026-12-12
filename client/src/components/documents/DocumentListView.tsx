@@ -73,7 +73,7 @@ export const DocumentListView: React.FC<DocumentListViewProps> = ({
   onBulkMoveCategory,
   density = 'comfortable',
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [menuState, setMenuState] = useState<{
     doc: ProjectDocument;
     top: number;
@@ -142,8 +142,8 @@ export const DocumentListView: React.FC<DocumentListViewProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handleBulkDownload}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0A0B10] transition-all shadow-sm hover:brightness-110 cursor-pointer"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm hover:brightness-110 cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Download size={13} />
               <span>Download Selected</span>

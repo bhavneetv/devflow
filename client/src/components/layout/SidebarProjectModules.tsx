@@ -89,6 +89,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                 <FloatingTooltip key={`psub-c-${sub.id}`} content={`${sub.name} (Pinned)`} enabled={true}>
                   <NavLink
                     to={targetPath}
+                    state={{ targetName: sub.name, targetModuleName: parentModule.name }}
                     className={cn(
                       'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
                       isActive
@@ -107,6 +108,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
               <NavLink
                 key={`psub-${sub.id}`}
                 to={targetPath}
+                state={{ targetName: sub.name, targetModuleName: parentModule.name }}
                 className={cn(
                   'flex items-center justify-between h-[30px] px-2 rounded-md transition-colors text-[13px] tracking-[-0.01em]',
                   isActive
@@ -153,6 +155,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
               <FloatingTooltip key={`mod-ind-c-${mod.id}`} content={mod.name} enabled={true}>
                 <NavLink
                   to={targetPath}
+                  state={{ targetName: mod.name }}
                   className={cn(
                     'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
                     isActive
@@ -173,6 +176,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
             <NavLink
               key={`mod-ind-${mod.id}`}
               to={targetPath}
+              state={{ targetName: mod.name }}
               className={cn(
                 'flex items-center justify-between h-[30px] px-2 rounded-md transition-colors text-[13px] tracking-[-0.01em]',
                 isActive
@@ -241,6 +245,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                       <FloatingTooltip key={`sub-c-${sub.id}`} content={sub.name} enabled={true}>
                         <NavLink
                           to={targetPath}
+                          state={{ targetName: sub.name, targetModuleName: mod.name }}
                           className={cn(
                             'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
                             isActive
@@ -262,6 +267,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                     <NavLink
                       key={`sub-${sub.id}`}
                       to={targetPath}
+                      state={{ targetName: sub.name, targetModuleName: mod.name }}
                       className={cn(
                         'flex items-center justify-between h-[30px] px-2 rounded-md transition-colors text-[13px] tracking-[-0.01em]',
                         isActive
@@ -311,6 +317,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                         <FloatingTooltip key={`sub-c-${sub.id}`} content={`${child.name} / ${sub.name}`} enabled={true}>
                           <NavLink
                             to={targetPath}
+                            state={{ targetName: sub.name, targetModuleName: child.name }}
                             className={cn(
                               'group relative flex items-center justify-center w-10 h-8 mx-auto rounded-md transition-colors',
                               isActive
@@ -360,6 +367,7 @@ export const SidebarProjectModules: React.FC<SidebarProjectModulesProps> = ({ pr
                               <NavLink
                                 key={`csub-${sub.id}`}
                                 to={targetPath}
+                                state={{ targetName: sub.name, targetModuleName: child.name }}
                                 className={cn(
                                   'flex items-center justify-between h-[28px] px-2 rounded-md transition-colors text-[12.5px] tracking-[-0.01em]',
                                   isActive

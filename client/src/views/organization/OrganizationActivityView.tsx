@@ -39,7 +39,7 @@ import {
   Hash,
 } from 'lucide-react';
 import { useOrganization } from '../../context/OrganizationContext';
-import { useAccentTheme } from '../../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { organizationService } from '../../services/organization.service';
 import { useToast } from '../../context/ToastContext';
 import type { OrganizationActivity } from '../../types/organization';
@@ -769,8 +769,8 @@ export const OrganizationActivityView: React.FC = () => {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
-            style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
+            style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 4px 18px ${accentColor}35` }}
           >
             <Download size={14} strokeWidth={2.5} />
             <span>Export log</span>
@@ -1072,10 +1072,10 @@ export const OrganizationActivityView: React.FC = () => {
                     onClick={() => setViewMode('timeline')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'timeline'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'timeline' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'timeline' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="Timeline view"
                   >
                     <Clock size={15} />
@@ -1085,10 +1085,10 @@ export const OrganizationActivityView: React.FC = () => {
                     onClick={() => setViewMode('list')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'list'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'list' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="List table view"
                   >
                     <ListIcon size={15} />
@@ -1098,10 +1098,10 @@ export const OrganizationActivityView: React.FC = () => {
                     onClick={() => setViewMode('card')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'card'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'card' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'card' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="Card grid view"
                   >
                     <LayoutGrid size={15} />

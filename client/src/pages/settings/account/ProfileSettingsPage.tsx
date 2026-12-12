@@ -9,7 +9,8 @@ import { AnimatedSelect, SelectOption } from '../../../components/settings/Anima
 import { CustomDatePicker } from '../../../components/settings/CustomDatePicker';
 import { accountSettingsService, UserProfileData } from '../../../services/accountSettings.service';
 import { useToast } from '../../../context/ToastContext';
-import { useAccentTheme, saveAccentColor } from '../../../services/accentTheme.service';
+import { useAccentTheme, saveAccentColor, getAccentColorMeta, getAccentContrastColor, isTooDarkAccentColor } from '../../../services/accentTheme.service';
+import { ThemeColorPicker } from '../../../components/settings/ThemeColorPicker';
 import {
   AVATAR_COLORS,
   ACCENT_COLORS,
@@ -36,6 +37,8 @@ import {
   Smile,
   MoreHorizontal,
   Upload,
+  Plus,
+  Palette,
 } from 'lucide-react';
 import { useNavigation } from '../../../context/NavigationContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -89,7 +92,7 @@ const COUNTRY_OPTIONS: SelectOption[] = [
 
 export const ProfileSettingsPage: React.FC = () => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor, customPalette, addCustomColor, removeCustomColor } = useAccentTheme();
   const { isCollapsed } = useNavigation();
   const { updateCurrentUser } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -98,8 +101,11 @@ export const ProfileSettingsPage: React.FC = () => {
   const [formData, setFormData] = useState<UserProfileData>(profile);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Avatar customization popup
+  // Avatar & Accent customization popups
   const [showMoreModal, setShowMoreModal] = useState(false);
+  const [showCustomPicker, setShowCustomPicker] = useState(false);
+  const [pickerInitialHex, setPickerInitialHex] = useState<string>(() => accentColor);
+  const prePreviewAccentRef = useRef<string>(accentColor);
 
   // Username validation state
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
@@ -254,6 +260,11 @@ export const ProfileSettingsPage: React.FC = () => {
     try {
       setIsSaving(true);
       const currentAccent = formData.accentColor || accentColor;
+      if (isTooDarkAccentColor(currentAccent)) {
+        toast.error('Pure black or near-black accent colors are not allowed.');
+        setIsSaving(false);
+        return;
+      }
       const toSave: UserProfileData = {
         ...formData,
         displayName: cleanName,
@@ -286,6 +297,7 @@ export const ProfileSettingsPage: React.FC = () => {
 
   const handleCancel = () => {
     setFormData(profile);
+    setShowCustomPicker(false);
     if (profile.accentColor) {
       saveAccentColor(profile.accentColor);
     }
@@ -394,8 +406,8 @@ export const ProfileSettingsPage: React.FC = () => {
                     {initials}
                     {avatarType === 'initials' && (
                       <div
-                        className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                        style={{ backgroundColor: accentColor }}
+                        className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                        style={{ backgroundColor: accentColor, color: contrastTextColor }}
                       >
                         <Check size={8} strokeWidth={3} />
                       </div>
@@ -427,8 +439,8 @@ export const ProfileSettingsPage: React.FC = () => {
                         <IconComponent size={14} strokeWidth={2.2} />
                         {isSelected && (
                           <div
-                            className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                            style={{ backgroundColor: accentColor }}
+                            className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             <Check size={8} strokeWidth={3} />
                           </div>
@@ -461,8 +473,8 @@ export const ProfileSettingsPage: React.FC = () => {
                       )}
                       {isCurrentMoreIcon && (
                         <div
-                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                          style={{ backgroundColor: accentColor }}
+                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           <Check size={8} strokeWidth={3} />
                         </div>
@@ -505,10 +517,10 @@ export const ProfileSettingsPage: React.FC = () => {
                                   onClick={() => handleSelectIcon(icon)}
                                   className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                                     isSelected
-                                      ? 'text-zinc-950 font-bold scale-105 shadow'
+                                      ? 'font-bold scale-105 shadow'
                                       : 'hover:bg-white/[0.08] text-zinc-300 hover:text-white'
                                   }`}
-                                  style={isSelected ? { backgroundColor: accentColor } : undefined}
+                                  style={isSelected ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
                                   title={icon.name}
                                 >
                                   <IconComponent size={14} />
@@ -543,8 +555,8 @@ export const ProfileSettingsPage: React.FC = () => {
                     )}
                     {isImageUpload && (
                       <div
-                        className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                        style={{ backgroundColor: accentColor }}
+                        className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                        style={{ backgroundColor: accentColor, color: contrastTextColor }}
                       >
                         <Check size={8} strokeWidth={3} />
                       </div>
@@ -623,64 +635,203 @@ export const ProfileSettingsPage: React.FC = () => {
             label="Accent Color"
             description="Interface highlight color applied across buttons, badges, active tabs, and navigation."
           >
-            <div className="max-w-md p-4 bg-[#0E0F13] border border-[#27272A] rounded-xl space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-medium text-zinc-300">
-                  Workspace Accent Palette
-                </span>
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#16171D] border border-white/5 text-[11px] font-mono text-zinc-300">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full inline-block shadow-sm"
-                    style={{ backgroundColor: formData.accentColor || accentColor }}
-                  />
-                  <span>
-                    {ACCENT_COLORS.find(
-                      (c) => c.hex.toLowerCase() === (formData.accentColor || accentColor).toLowerCase()
-                    )?.name || 'Custom'}
-                  </span>
-                </div>
-              </div>
+            {(() => {
+              const currentAccent = formData.accentColor || accentColor;
+              const currentMeta = getAccentColorMeta(currentAccent);
+              return (
+                <div className="max-w-lg p-4 bg-[#0E0F13] border border-[#27272A] rounded-xl space-y-3.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-medium text-zinc-300">
+                      Workspace Accent Palette
+                    </span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#16171D] border border-white/5 text-[11px] font-mono text-zinc-300">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full inline-block shadow-sm border border-white/15"
+                        style={{ backgroundColor: currentAccent }}
+                      />
+                      <span>{currentMeta.name}</span>
+                      <span className="text-zinc-500 uppercase">{currentAccent}</span>
+                    </div>
+                  </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap py-1">
-                {ACCENT_COLORS.map((color) => {
-                  const isSelected =
-                    (formData.accentColor || accentColor).toLowerCase() === color.hex.toLowerCase();
-                  return (
-                    <button
-                      key={color.id}
-                      type="button"
-                      onClick={() => {
-                        handleChange('accentColor', color.hex);
-                        saveAccentColor(color.hex);
-                      }}
-                      className={`relative w-7 h-7 rounded-full flex items-center justify-center transition-all ${
-                        isSelected
-                          ? 'scale-115 ring-2 ring-offset-2 ring-offset-[#0C0D10] shadow-lg'
-                          : 'hover:scale-105 opacity-80 hover:opacity-100'
-                      }`}
-                      style={{
-                        backgroundColor: color.hex,
-                        borderColor: isSelected ? '#ffffff' : color.borderHex,
-                        boxShadow: isSelected ? `0 0 12px ${color.hex}60` : undefined,
-                      }}
-                      title={color.name}
-                    >
-                      {isSelected && (
-                        <Check
-                          size={13}
-                          strokeWidth={3}
-                          className="text-white drop-shadow"
-                        />
+                  {/* Built-in Preset Swatches */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                      Preset Colors
+                    </span>
+                    <div className="flex items-center gap-2.5 flex-wrap py-1">
+                      {ACCENT_COLORS.map((color) => {
+                        const isSelected = currentAccent.toLowerCase() === color.hex.toLowerCase();
+                        return (
+                          <button
+                            key={color.id}
+                            type="button"
+                            onClick={() => {
+                              handleChange('accentColor', color.hex);
+                              saveAccentColor(color.hex);
+                            }}
+                            className={`relative w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                              isSelected
+                                ? 'scale-115 ring-2 ring-offset-2 ring-offset-[#0C0D10] shadow-lg'
+                                : 'hover:scale-105 opacity-80 hover:opacity-100'
+                            }`}
+                            style={{
+                              backgroundColor: color.hex,
+                              borderColor: isSelected ? '#ffffff' : color.borderHex,
+                              boxShadow: isSelected ? `0 0 12px ${color.hex}60` : undefined,
+                            }}
+                            title={color.name}
+                          >
+                            {isSelected && (
+                              <Check
+                                size={13}
+                                strokeWidth={3}
+                                style={{ color: getAccentContrastColor(color.hex) }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* User Custom Color Palette */}
+                  <div className="pt-3 border-t border-white/[0.06] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                        <Palette size={11} style={{ color: currentAccent }} />
+                        <span>Custom Color Palette ({customPalette.length})</span>
+                      </span>
+                      {!showCustomPicker && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            prePreviewAccentRef.current = currentAccent;
+                            setPickerInitialHex(currentAccent);
+                            setShowCustomPicker(true);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#27272A] bg-[#16171D] hover:bg-[#1E202A] text-zinc-200 hover:text-white transition-all cursor-pointer"
+                          style={{ borderColor: `${currentAccent}45` }}
+                        >
+                          <Plus size={12} style={{ color: currentAccent }} />
+                          <span>Add Custom Color</span>
+                        </button>
                       )}
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
 
-              <p className="text-[11px] text-zinc-400 leading-snug">
-                Click any color swatch to preview instantly. Applied to buttons, borders, and sidebar items across DevFlow.
-              </p>
-            </div>
+                    <div className="flex items-center gap-2.5 flex-wrap py-1">
+                      {customPalette.map((color) => {
+                        const isSelected = currentAccent.toLowerCase() === color.hex.toLowerCase();
+                        return (
+                          <div key={color.id} className="relative group">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleChange('accentColor', color.hex);
+                                saveAccentColor(color.hex);
+                              }}
+                              className={`relative w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer border ${
+                                isSelected
+                                  ? 'scale-115 ring-2 ring-offset-2 ring-offset-[#0C0D10] shadow-lg'
+                                  : 'hover:scale-105 opacity-90 hover:opacity-100'
+                              }`}
+                              style={{
+                                backgroundColor: color.hex,
+                                borderColor: isSelected ? '#ffffff' : 'rgba(255,255,255,0.18)',
+                                boxShadow: isSelected ? `0 0 12px ${color.hex}60` : undefined,
+                              }}
+                              title={`${color.name} (${color.hex})`}
+                            >
+                              {isSelected && (
+                                <Check
+                                  size={13}
+                                  strokeWidth={3}
+                                  style={{ color: getAccentContrastColor(color.hex) }}
+                                />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeCustomColor(color.hex);
+                                if (currentAccent.toLowerCase() === color.hex.toLowerCase()) {
+                                  const fallback = ACCENT_COLORS[0].hex;
+                                  handleChange('accentColor', fallback);
+                                  saveAccentColor(fallback);
+                                }
+                                toast.info(`Removed ${color.name} from custom palette.`);
+                              }}
+                              className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#181A22] border border-zinc-600 text-zinc-300 hover:text-white hover:bg-rose-600 hover:border-rose-500 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all cursor-pointer shadow"
+                              title={`Remove ${color.name}`}
+                            >
+                              <X size={9} strokeWidth={3} />
+                            </button>
+                          </div>
+                        );
+                      })}
+
+                      {/* Inline Quick Trigger Circle */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (showCustomPicker) {
+                            handleChange('accentColor', prePreviewAccentRef.current);
+                            saveAccentColor(prePreviewAccentRef.current);
+                            setShowCustomPicker(false);
+                          } else {
+                            prePreviewAccentRef.current = currentAccent;
+                            setPickerInitialHex(currentAccent);
+                            setShowCustomPicker(true);
+                          }
+                        }}
+                        className="w-7 h-7 rounded-full border border-dashed border-zinc-600 hover:border-zinc-300 bg-[#14161D] flex items-center justify-center text-zinc-400 hover:text-white transition-all hover:scale-105 cursor-pointer"
+                        title={showCustomPicker ? 'Close custom color picker' : 'Create custom theme color'}
+                      >
+                        {showCustomPicker ? <X size={12} /> : <Plus size={13} />}
+                      </button>
+
+                      {customPalette.length === 0 && !showCustomPicker && (
+                        <span className="text-[11px] text-zinc-500">
+                          No custom colors saved yet — add one to reuse anytime.
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Theme-Based Interactive Color Picker */}
+                    <AnimatePresence>
+                      {showCustomPicker && (
+                        <div className="pt-1.5">
+                          <ThemeColorPicker
+                            initialHex={pickerInitialHex}
+                            onLivePreview={(hex) => {
+                              handleChange('accentColor', hex);
+                              saveAccentColor(hex);
+                            }}
+                            onCancel={() => {
+                              handleChange('accentColor', prePreviewAccentRef.current);
+                              saveAccentColor(prePreviewAccentRef.current);
+                              setShowCustomPicker(false);
+                            }}
+                            onConfirm={({ hex, name }) => {
+                              addCustomColor({ hex, name });
+                              handleChange('accentColor', hex);
+                              saveAccentColor(hex);
+                              setShowCustomPicker(false);
+                              toast.success(`Added "${name}" to your custom palette!`);
+                            }}
+                          />
+                        </div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <p className="text-[11px] text-zinc-400 leading-snug">
+                    Click any swatch to preview instantly, or add your own custom color. Click Save Changes below to persist to your account.
+                  </p>
+                </div>
+              );
+            })()}
           </SettingsRow>
 
           {/* Full Name / Display Name */}
@@ -1142,9 +1293,10 @@ export const ProfileSettingsPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2 rounded-lg text-black font-bold text-xs shadow-lg transition-all disabled:opacity-50 cursor-pointer hover:brightness-110 active:scale-[0.98]"
+              className="px-5 py-2 rounded-lg font-bold text-xs shadow-lg transition-all disabled:opacity-50 cursor-pointer hover:brightness-110 active:scale-[0.98]"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 4px 14px ${accentColor}40`,
               }}
             >

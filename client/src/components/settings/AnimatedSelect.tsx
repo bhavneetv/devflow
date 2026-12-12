@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Search, Check, X, Plus, Loader2, Lock } from 'lucide-react';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 export interface SelectOption {
   value: string;
@@ -45,7 +46,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   dropdownAlign = 'left',
   dropdownMinWidth = 'w-full sm:min-w-[270px]',
   dropdownPosition = 'auto',
-  hideSublabelInTrigger = false,
+  hideSublabelInTrigger = true,
   emptyMessage = 'No matching options found',
   footerAction,
   onCreateOption,
@@ -649,7 +650,7 @@ export const AnimatedMultiSelect: React.FC<AnimatedMultiSelectProps> = ({
                               ? {
                                   backgroundColor: accentColor,
                                   borderColor: accentColor,
-                                  color: '#FFFFFF',
+                                  color: getAccentContrastColor(accentColor),
                                 }
                               : {
                                   borderColor: '#3F3F46',
@@ -701,8 +702,8 @@ export const AnimatedMultiSelect: React.FC<AnimatedMultiSelectProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="px-2.5 py-1 rounded-lg text-white font-semibold cursor-pointer shadow-sm hover:brightness-110 active:scale-95 transition-all text-xs"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-2.5 py-1 rounded-lg font-semibold cursor-pointer shadow-sm hover:brightness-110 active:scale-95 transition-all text-xs"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   Done
                 </button>

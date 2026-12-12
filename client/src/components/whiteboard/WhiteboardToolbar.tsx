@@ -54,7 +54,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
   onExportPng,
   onExportJson,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [showTemplates, setShowTemplates] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
 
@@ -104,13 +104,14 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = ({
               className={cn(
                 'relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl transition-all duration-150 cursor-pointer shrink-0',
                 isActive
-                  ? 'text-white shadow-md'
+                  ? 'shadow-md'
                   : 'text-zinc-400 hover:text-white hover:bg-zinc-800/80'
               )}
               style={
                 isActive
                   ? {
                       backgroundColor: accentColor,
+                      color: contrastTextColor,
                       boxShadow: `0 4px 14px ${accentColor}40`,
                     }
                   : undefined

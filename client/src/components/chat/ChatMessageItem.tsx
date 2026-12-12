@@ -52,7 +52,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   onTogglePin,
   onCreateTaskFromMessage,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const shouldReduceMotion = useReducedMotion();
   const [showActionBar, setShowActionBar] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -403,8 +403,8 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                 <div className="flex items-center gap-2 text-[10px]">
                   <button
                     onClick={handleSaveEdit}
-                    className="px-2 py-0.5 rounded text-white font-semibold cursor-pointer shadow-sm"
-                    style={{ backgroundColor: accentColor }}
+                    className="px-2 py-0.5 rounded font-semibold cursor-pointer shadow-sm"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     Save
                   </button>

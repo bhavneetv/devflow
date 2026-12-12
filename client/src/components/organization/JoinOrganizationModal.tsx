@@ -27,7 +27,7 @@ export const JoinOrganizationModal: React.FC<JoinOrganizationModalProps> = ({
   onClose,
   onJoined,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { switchOrganization, refreshOrganizations, organizations } = useOrganization();
   const navigate = useNavigate();
@@ -275,9 +275,10 @@ export const JoinOrganizationModal: React.FC<JoinOrganizationModalProps> = ({
                 <button
                   type="submit"
                   disabled={!orgId.trim() || isSubmitting}
-                  className="h-9 px-4 rounded-xl text-xs font-semibold text-black hover:brightness-110 active:scale-[0.98] shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 px-4 rounded-xl text-xs font-semibold hover:brightness-110 active:scale-[0.98] shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: accentColor,
+                    color: contrastTextColor,
                     boxShadow: orgId.trim() ? `0 4px 14px ${accentColor}40` : 'none',
                   }}
                 >

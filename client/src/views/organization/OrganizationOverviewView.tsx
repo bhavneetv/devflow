@@ -31,7 +31,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useOrganization } from '../../context/OrganizationContext';
-import { useAccentTheme } from '../../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { organizationService } from '../../services/organization.service';
 import { OrgAvatar } from '../../components/organization/OrgAvatar';
 import type { OrganizationOverviewData, OrganizationActivity } from '../../types/organization';
@@ -1067,8 +1067,8 @@ export const OrganizationOverviewView: React.FC = () => {
           </Link>
           <button
             onClick={() => setIsProjectModalOpen(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[12px] font-semibold text-[#0A0B10] transition-all hover:brightness-110 cursor-pointer"
-            style={{ backgroundColor: accentColor, boxShadow: `0 2px 10px ${accentColor}25` }}
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[12px] font-semibold transition-all hover:brightness-110 cursor-pointer"
+            style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 2px 10px ${accentColor}25` }}
           >
             <Plus size={14} />
             <span>Create Project</span>
@@ -1528,7 +1528,7 @@ export const OrganizationOverviewView: React.FC = () => {
                   ))}
                 <span
                   className="absolute bottom-1.5 -translate-x-1/2 text-[9px] font-mono font-bold px-1 rounded"
-                  style={{ left: `${todayPct}%`, backgroundColor: accentColor, color: '#0A0B10' }}
+                  style={{ left: `${todayPct}%`, backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   TODAY
                 </span>

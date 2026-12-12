@@ -90,7 +90,7 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
   onClose,
   onSaved,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { user } = useAuth();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -944,8 +944,8 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                   type="submit"
                   form="test-case-form"
                   disabled={saving || uploadingFiles}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold text-white shadow-lg disabled:opacity-50 transition-all hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold shadow-lg disabled:opacity-50 transition-all hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {saving ? 'Saving...' : editingCase ? 'Save Changes' : 'Create Test Case'}

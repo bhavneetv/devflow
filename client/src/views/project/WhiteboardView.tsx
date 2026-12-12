@@ -60,7 +60,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
   const effectiveSubmoduleId = submoduleId ?? paramSubmoduleId;
   const scopeKey = effectiveSubmoduleId ? `submodule_${effectiveSubmoduleId}` : 'main';
 
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { projectModules } = useNavigation();
 
   const resolvedSubmoduleName = useMemo(() => {
@@ -575,8 +575,8 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
-                className="w-full py-2.5 rounded-xl text-white font-medium text-xs cursor-pointer shadow-lg"
-                style={{ backgroundColor: accentColor }}
+                className="w-full py-2.5 rounded-xl font-medium text-xs cursor-pointer shadow-lg"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 Close Shortcuts
               </button>

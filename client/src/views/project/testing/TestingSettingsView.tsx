@@ -49,7 +49,7 @@ export const TestingSettingsView: React.FC<TestingSettingsViewProps> = ({
   const { id } = useParams<{ id: string }>();
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId;
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
 
   const [permissions, setPermissions] = useState<TestingPermissions | null>(null);
@@ -440,8 +440,8 @@ export const TestingSettingsView: React.FC<TestingSettingsViewProps> = ({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold shadow-lg"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 <Check className="w-4 h-4" />
                 {saving ? 'Saving Configuration...' : 'Save Configuration & Permissions'}

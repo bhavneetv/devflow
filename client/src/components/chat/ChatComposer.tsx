@@ -71,7 +71,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onTyping,
 }) => {
   const { orgMembers, projects, teams, playNotificationSound } = useChat();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const [inputText, setInputText] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -579,7 +579,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               className="p-2 rounded-xl transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
                 backgroundColor: inputText.trim() || attachment ? accentColor : '#27272A',
-                color: '#FFFFFF',
+                color: inputText.trim() || attachment ? contrastTextColor : '#FFFFFF',
               }}
             >
               <Send size={13} className={isSending ? 'animate-pulse' : ''} />

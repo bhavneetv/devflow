@@ -6,13 +6,14 @@ import { useOrganization } from '../context/OrganizationContext';
 import { useToast } from '../context/ToastContext';
 import { organizationService } from '../services/organization.service';
 import { useAccentTheme } from '../services/accentTheme.service';
+import { PageBranchLoader } from '../components/common/TerminalModuleLoader';
 
 export const OrgInviteAcceptPage: React.FC = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { refreshOrganizations, switchOrganization } = useOrganization();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -60,22 +61,15 @@ export const OrgInviteAcceptPage: React.FC = () => {
   };
 
   if (authLoading || isLoading) {
-    return (
-      <div className="min-h-screen bg-[#08090B] flex items-center justify-center">
-        <div
-          className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
-          style={{ borderColor: `${accentColor} transparent ${accentColor} ${accentColor}` }}
-        />
-      </div>
-    );
+    return <PageBranchLoader fullScreen accentColor={accentColor} />;
   }
 
   return (
     <div className="min-h-screen bg-[#08090B] flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300">
       <div className="max-w-md w-full bg-[#171A21] border border-[#27272A] rounded-3xl p-8 shadow-2xl space-y-6">
         <div
-          className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-white shadow-xl"
-          style={{ backgroundColor: accentColor }}
+          className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-xl"
+          style={{ backgroundColor: accentColor, color: contrastTextColor }}
         >
           <Building2 size={32} />
         </div>
@@ -96,8 +90,8 @@ export const OrgInviteAcceptPage: React.FC = () => {
             </div>
             <Link
               to="/login"
-              className="w-full py-3 px-4 rounded-xl text-xs font-semibold text-white shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-[1.02]"
-              style={{ backgroundColor: accentColor }}
+              className="w-full py-3 px-4 rounded-xl text-xs font-semibold shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-[1.02]"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <LogIn size={15} />
               <span>Sign In to Accept</span>
@@ -122,11 +116,11 @@ export const OrgInviteAcceptPage: React.FC = () => {
             <button
               onClick={handleAcceptInvite}
               disabled={isJoining}
-              className="w-full py-3 px-4 rounded-xl text-xs font-semibold text-white shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] disabled:opacity-50 cursor-pointer"
-              style={{ backgroundColor: accentColor }}
+              className="w-full py-3 px-4 rounded-xl text-xs font-semibold shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] disabled:opacity-50 cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               {isJoining ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
               ) : (
                 <ArrowRight size={15} />
               )}

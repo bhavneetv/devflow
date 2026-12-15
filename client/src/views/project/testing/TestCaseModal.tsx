@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowUp,
   CheckSquare,
+  Eye,
   FileText,
   FolderGit2,
   Loader2,
@@ -90,7 +91,7 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
   onClose,
   onSaved,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { user } = useAuth();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -109,6 +110,10 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
   const [labels, setLabels] = useState<string[]>([]);
   const [labelInput, setLabelInput] = useState('');
   const [steps, setSteps] = useState<StepDraft[]>([{ action: '', testData: '', expectedResult: '' }]);
+  const [stepsDrawerOpen, setStepsDrawerOpen] = useState(false);
+  const [draftSteps, setDraftSteps] = useState<StepDraft[]>([{ action: '', testData: '', expectedResult: '' }]);
+  const [customStatuses, setCustomStatuses] = useState<string[]>([]);
+  const [focusedField, setFocusedField] = useState<'title' | 'description' | 'preconditions' | null>(null);
   const [attachments, setAttachments] = useState<TestingAttachmentDocument[]>([]);
   const [uploadedDocs, setUploadedDocs] = useState<UploadedDocItem[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState(false);
@@ -177,6 +182,8 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
     }
     setUploadedDocs([]);
     setLabelInput('');
+    setStepsDrawerOpen(false);
+    setFocusedField(null);
   }, [isOpen, editingCase, config, meta.modules, user]);
 
   const selectedModule = useMemo(
@@ -215,6 +222,19 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
         .map((p) => ({ value: p.name, label: p.name })),
     [config.priorities]
   );
+
+  const statusOptions: SelectOption[] = useMemo(() => {
+    const base = ['Draft', 'Ready', 'Deprecated'];
+    const merged = Array.from(new Set([...base, ...customStatuses, ...(status ? [status] : [])]));
+    return merged.map((s) => ({ value: s, label: s }));
+  }, [customStatuses, status]);
+
+  const handleCreateStatusFromSelect = (name: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    setCustomStatuses((prev) => (prev.includes(clean) ? prev : [...prev, clean]));
+    setStatus(clean);
+  };
 
   const testerOptions: SelectOption[] = useMemo(
     () => [
@@ -369,15 +389,6 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
     setLabelInput('');
   };
 
-  const moveStep = (index: number, dir: -1 | 1) => {
-    const nextIdx = index + dir;
-    if (nextIdx < 0 || nextIdx >= steps.length) return;
-    const copy = [...steps];
-    const [item] = copy.splice(index, 1);
-    copy.splice(nextIdx, 0, item);
-    setSteps(copy);
-  };
-
   const refreshAttachments = async () => {
     if (!editingCase) return;
     const res = await testingService.getTestCaseDetail(projectId, editingCase.id);
@@ -517,8 +528,15 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
+                  onFocus={() => setFocusedField('title')}
+                  onBlur={() => setFocusedField(null)}
                   placeholder="e.g., Verify OAuth token refresh upon 401 response"
-                  className="w-full bg-[#14161F] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 transition-colors"
+                  className="w-full bg-[#14161F] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition-all"
+                  style={
+                    focusedField === 'title'
+                      ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}40` }
+                      : undefined
+                  }
                 />
               </div>
 
@@ -556,16 +574,15 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-zinc-300">Status</label>
                   <AnimatedSelect
-                    options={[
-                      { value: 'Draft', label: 'Draft' },
-                      { value: 'Ready', label: 'Ready' },
-                      { value: 'Deprecated', label: 'Deprecated' },
-                    ]}
+                    options={statusOptions}
                     value={status}
                     onChange={setStatus}
                     dropdownAlign="right"
+                    searchPlaceholder="Search or type name to add..."
                     placeholder="Status..."
                     accentColor={accentColor}
+                    onCreateOption={handleCreateStatusFromSelect}
+                    createOptionLabel={(query) => `Add "${query}" status`}
                   />
                 </div>
               </div>
@@ -667,8 +684,15 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
+                    onFocus={() => setFocusedField('description')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder="Scope, test scenario, or business rules..."
-                    className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60"
+                    className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition-all"
+                    style={
+                      focusedField === 'description'
+                        ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}40` }
+                        : undefined
+                    }
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -677,8 +701,15 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                     rows={3}
                     value={preconditions}
                     onChange={(e) => setPreconditions(e.target.value)}
+                    onFocus={() => setFocusedField('preconditions')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder="Initial state, test accounts, feature flags..."
-                    className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60"
+                    className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition-all"
+                    style={
+                      focusedField === 'preconditions'
+                        ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}40` }
+                        : undefined
+                    }
                   />
                 </div>
               </div>
@@ -730,113 +761,60 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                 </div>
               </div>
 
-              {/* Ordered Test Steps */}
-              <div className="rounded-xl bg-[#14161F] border border-[#27272A] p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
+              {/* Compact Execution Steps Summary Bar (opens right sub-drawer) */}
+              <div className="rounded-xl bg-[#14161F] border border-[#27272A] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0"
+                    style={{
+                      backgroundColor: `${accentColor}20`,
+                      color: accentColor,
+                    }}
+                  >
+                    {steps.filter((s) => s.action.trim() || s.testData.trim() || s.expectedResult.trim()).length}
+                  </span>
+                  <div className="min-w-0">
                     <h3 className="text-xs font-semibold text-white">Execution Steps</h3>
-                    <p className="text-[10px] text-zinc-400">
-                      Ordered actions, data inputs, and expected outcomes.
+                    <p className="text-[10.5px] text-zinc-400 truncate">
+                      {steps.filter((s) => s.action.trim()).length} configured{' '}
+                      {steps.filter((s) => s.action.trim()).length === 1 ? 'step' : 'steps'}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSteps([...steps, { action: '', testData: '', expectedResult: '' }])}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add Step
-                  </button>
                 </div>
 
-                <div className="space-y-2.5">
-                  {steps.map((step, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-xl bg-[#0D0F14] border border-white/[0.07] p-3 space-y-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono font-semibold text-emerald-400">
-                          Step #{idx + 1}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => moveStep(idx, -1)}
-                            className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-25"
-                            title="Move up"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === steps.length - 1}
-                            onClick={() => moveStep(idx, 1)}
-                            className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-25"
-                            title="Move down"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={steps.length <= 1}
-                            onClick={() => setSteps(steps.filter((_, i) => i !== idx))}
-                            className="p-1 rounded text-zinc-400 hover:text-red-400 disabled:opacity-25"
-                            title="Remove step"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                          <label className="block text-[10px] text-zinc-400 mb-1">
-                            Action / Instruction <span className="text-red-400">*</span>
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={step.action}
-                            onChange={(e) => {
-                              const copy = [...steps];
-                              copy[idx] = { ...copy[idx], action: e.target.value };
-                              setSteps(copy);
-                            }}
-                            placeholder="Click Login button..."
-                            className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500/60"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-zinc-400 mb-1">Test Data / Input</label>
-                          <textarea
-                            rows={2}
-                            value={step.testData}
-                            onChange={(e) => {
-                              const copy = [...steps];
-                              copy[idx] = { ...copy[idx], testData: e.target.value };
-                              setSteps(copy);
-                            }}
-                            placeholder="email=tester@devflow.io"
-                            className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500/60"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-zinc-400 mb-1">Expected Result</label>
-                          <textarea
-                            rows={2}
-                            value={step.expectedResult}
-                            onChange={(e) => {
-                              const copy = [...steps];
-                              copy[idx] = { ...copy[idx], expectedResult: e.target.value };
-                              setSteps(copy);
-                            }}
-                            placeholder="Redirects to /dashboard..."
-                            className="w-full resize-none bg-[#14161F] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500/60"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftSteps(steps.length > 0 ? steps.map((s) => ({ ...s })) : [{ action: '', testData: '', expectedResult: '' }]);
+                      setStepsDrawerOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#181A22] border border-[#27272A] text-zinc-200 hover:text-white hover:border-zinc-500 transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const hasOnlyEmpty =
+                        steps.length === 1 &&
+                        !steps[0].action.trim() &&
+                        !steps[0].testData.trim() &&
+                        !steps[0].expectedResult.trim();
+                      const nextDraft = hasOnlyEmpty
+                        ? [{ action: '', testData: '', expectedResult: '' }]
+                        : [...steps.map((s) => ({ ...s })), { action: '', testData: '', expectedResult: '' }];
+                      setDraftSteps(nextDraft);
+                      setStepsDrawerOpen(true);
+                    }}
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-semibold shadow-sm hover:brightness-110 transition-all cursor-pointer"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
+                    title="Add Execution Step"
+                    aria-label="Add Execution Step"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
 
@@ -944,8 +922,8 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
                   type="submit"
                   form="test-case-form"
                   disabled={saving || uploadingFiles}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold text-white shadow-lg disabled:opacity-50 transition-all hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold shadow-lg disabled:opacity-50 transition-all hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {saving ? 'Saving...' : editingCase ? 'Save Changes' : 'Create Test Case'}
@@ -953,6 +931,187 @@ export const TestCaseModal: React.FC<TestCaseModalProps> = ({
               </div>
             </div>
           </motion.div>
+
+          {/* Sub Right Drawer for Execution Steps */}
+          <AnimatePresence>
+            {stepsDrawerOpen && (
+              <motion.div
+                initial={{ x: '100%', opacity: 0.6 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: '100%', opacity: 0.6 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                className="fixed inset-y-0 right-0 z-[1260] w-full max-w-2xl bg-[#0F1117] border-l border-[#27272A] shadow-2xl flex flex-col"
+              >
+                <div className="px-6 py-4 border-b border-[#27272A] bg-[#12141B] flex items-center justify-between gap-3 shrink-0">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">Execution Steps</h3>
+                    <p className="text-[11px] text-zinc-400">
+                      Write, reorder, or remove steps and save to update the form.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraftSteps((prev) => [
+                          ...prev,
+                          { action: '', testData: '', expectedResult: '' },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer hover:brightness-110 transition-all"
+                      style={{ backgroundColor: accentColor, color: contrastTextColor }}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Step</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStepsDrawerOpen(false)}
+                      className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-6 space-y-3">
+                  {draftSteps.map((step, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl bg-[#14161F] border border-[#27272A] p-3.5 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span
+                          className="text-[11px] font-mono font-semibold"
+                          style={{ color: accentColor }}
+                        >
+                          Step #{idx + 1}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => {
+                              const copy = [...draftSteps];
+                              const [item] = copy.splice(idx, 1);
+                              copy.splice(idx - 1, 0, item);
+                              setDraftSteps(copy);
+                            }}
+                            className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-25 cursor-pointer"
+                            title="Move up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === draftSteps.length - 1}
+                            onClick={() => {
+                              const copy = [...draftSteps];
+                              const [item] = copy.splice(idx, 1);
+                              copy.splice(idx + 1, 0, item);
+                              setDraftSteps(copy);
+                            }}
+                            className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-25 cursor-pointer"
+                            title="Move down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={draftSteps.length <= 1}
+                            onClick={() =>
+                              setDraftSteps((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="p-1 rounded text-zinc-400 hover:text-red-400 disabled:opacity-25 cursor-pointer"
+                            title="Remove step"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] text-zinc-400 mb-1">
+                            Action / Instruction <span className="text-red-400">*</span>
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={step.action}
+                            onChange={(e) => {
+                              const copy = [...draftSteps];
+                              copy[idx] = { ...copy[idx], action: e.target.value };
+                              setDraftSteps(copy);
+                            }}
+                            placeholder="Click Login button..."
+                            className="w-full resize-none bg-[#0D0F14] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-zinc-400 mb-1">
+                            Test Data / Input
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={step.testData}
+                            onChange={(e) => {
+                              const copy = [...draftSteps];
+                              copy[idx] = { ...copy[idx], testData: e.target.value };
+                              setDraftSteps(copy);
+                            }}
+                            placeholder="email=tester@devflow.io"
+                            className="w-full resize-none bg-[#0D0F14] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-zinc-400 mb-1">
+                            Expected Result
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={step.expectedResult}
+                            onChange={(e) => {
+                              const copy = [...draftSteps];
+                              copy[idx] = { ...copy[idx], expectedResult: e.target.value };
+                              setDraftSteps(copy);
+                            }}
+                            placeholder="Redirects to /dashboard..."
+                            className="w-full resize-none bg-[#0D0F14] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="px-6 py-4 border-t border-[#27272A] bg-[#12141B] flex items-center justify-between shrink-0">
+                  <span className="text-[11px] font-mono text-zinc-400">
+                    {draftSteps.filter((s) => s.action.trim()).length} valid step(s)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setStepsDrawerOpen(false)}
+                      className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-[#181A22] border border-[#27272A] hover:text-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSteps(draftSteps.map((s) => ({ ...s })));
+                        setStepsDrawerOpen(false);
+                      }}
+                      className="px-5 py-2 rounded-xl text-xs font-semibold shadow-lg hover:brightness-110 transition-all cursor-pointer"
+                      style={{ backgroundColor: accentColor, color: contrastTextColor }}
+                    >
+                      Save Steps
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </AnimatePresence>,

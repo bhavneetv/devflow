@@ -162,7 +162,7 @@ const TasksSkeleton: React.FC = () => (
 );
 
 export const MyIssuesView: React.FC = () => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { setIsCreateOpen } = useNavigation();
 
@@ -606,8 +606,8 @@ export const MyIssuesView: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOpenCreateWithStatus('TODO')}
-            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
-            style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
+            style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 4px 18px ${accentColor}35` }}
           >
             <Plus size={16} strokeWidth={2.5} />
             <span>New task</span>
@@ -644,10 +644,10 @@ export const MyIssuesView: React.FC = () => {
                         onClick={() => setViewMode(mode.id as ViewMode)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer shrink-0 ${
                           isSelected
-                            ? 'text-black shadow-sm font-bold'
+                            ? 'shadow-sm font-bold'
                             : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                         }`}
-                        style={isSelected ? { backgroundColor: accentColor } : {}}
+                        style={isSelected ? { backgroundColor: accentColor, color: contrastTextColor } : {}}
                         title={`${mode.label} view`}
                       >
                         <Icon size={14} />
@@ -980,8 +980,8 @@ export const MyIssuesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenCreateWithStatus('TODO')}
-                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] shadow-md cursor-pointer hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-md cursor-pointer hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Plus size={14} />
                   <span>Create Task</span>
@@ -1692,8 +1692,8 @@ export const MyIssuesView: React.FC = () => {
               <div className="flex items-center justify-between pb-3 border-b border-[#27272A]">
                 <div className="flex items-center gap-2.5">
                   <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#0A0B10]"
-                    style={{ backgroundColor: accentColor }}
+                    className="w-8 h-8 rounded-xl flex items-center justify-center"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     <CheckSquare size={16} />
                   </div>
@@ -1794,8 +1794,8 @@ export const MyIssuesView: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting || !newTitle.trim()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] disabled:opacity-50 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
-                    style={{ backgroundColor: accentColor }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {isSubmitting ? (
                       <>

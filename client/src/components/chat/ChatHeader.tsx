@@ -45,7 +45,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     playNotificationSound,
   } = useChat();
 
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
 
@@ -258,10 +258,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         'px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer border',
                         isMuted
                           ? 'bg-zinc-800 text-zinc-400 border-zinc-700'
-                          : 'text-white border-transparent'
+                          : 'border-transparent'
                       )}
                       style={{
                         backgroundColor: !isMuted ? accentColor : undefined,
+                        color: !isMuted ? contrastTextColor : undefined,
                       }}
                     >
                       {isMuted ? 'Muted' : 'Enabled'}

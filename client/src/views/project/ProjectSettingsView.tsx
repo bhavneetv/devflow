@@ -399,7 +399,7 @@ export const ProjectSettingsView: React.FC = () => {
   const { toast } = useToast();
   const { currentOrganization } = useOrganization();
   const { selectProject } = useNavigation();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const projectId = id ? parseInt(id, 10) : 1;
 
@@ -1217,8 +1217,8 @@ export const ProjectSettingsView: React.FC = () => {
                           <IconComp size={14} strokeWidth={2.2} />
                           {isSelected && (
                             <div
-                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                              style={{ backgroundColor: accentColor }}
+                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               <Check size={8} strokeWidth={3} />
                             </div>
@@ -1252,8 +1252,8 @@ export const ProjectSettingsView: React.FC = () => {
                       )}
                       {isCurrentMoreIcon && (
                         <div
-                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                          style={{ backgroundColor: accentColor }}
+                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           <Check size={8} strokeWidth={3} />
                         </div>
@@ -2086,9 +2086,10 @@ export const ProjectSettingsView: React.FC = () => {
               type="button"
               onClick={handleSaveChanges}
               disabled={isSaving}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 4px 14px ${accentColor}40`,
               }}
             >

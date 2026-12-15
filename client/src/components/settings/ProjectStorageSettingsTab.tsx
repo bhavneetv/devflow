@@ -16,6 +16,8 @@ import {
   ArrowUpRight,
   Loader2,
   X,
+  Plus,
+  Layers,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAccentTheme } from '../../services/accentTheme.service';
@@ -25,6 +27,7 @@ import { confirmActionSwal } from '../../lib/confirmAlert';
 import { SettingsPageHeader } from './SettingsPageHeader';
 import { SettingsSection } from './SettingsSection';
 import { AnimatedSelect, SelectOption } from './AnimatedSelect';
+import { useProjectGitAvailability } from '../../hooks/useProjectGitAvailability';
 import type {
   AccessibleStorageRepo,
   ProjectStorageOverview,
@@ -58,6 +61,7 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
   const { accentColor } = useAccentTheme();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { loading: gitLoading, hasGitLogin } = useProjectGitAvailability(projectId);
 
   const [overview, setOverview] = useState<ProjectStorageOverview | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,12 +69,17 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
   const [isRelinking, setIsRelinking] = useState(false);
   const [isSettingUp, setIsSettingUp] = useState(false);
 
-  // Relink / Change Repository Modal State
+  // Relink / Where to Store Repository Modal State
   const [isRepoPickerOpen, setIsRepoPickerOpen] = useState(false);
+  const [whereToStoreMode, setWhereToStoreMode] = useState<'project_used' | 'add_new'>('project_used');
+  const [addNewSubMode, setAddNewSubMode] = useState<'create_repo' | 'existing_github'>('create_repo');
   const [repos, setRepos] = useState<AccessibleStorageRepo[]>([]);
   const [isReposLoading, setIsReposLoading] = useState(false);
   const [selectedRepoFullName, setSelectedRepoFullName] = useState<string>('');
+  const [newRepoName, setNewRepoName] = useState<string>('');
+  const [newRepoPrivate, setNewRepoPrivate] = useState<boolean>(true);
   const [customBranchInput, setCustomBranchInput] = useState<string>('');
+  const [moduleKindFilter, setModuleKindFilter] = useState<'all' | 'custom' | 'predefined'>('all');
 
   const loadOverview = useCallback(async () => {
     setIsLoading(true);
@@ -95,6 +104,8 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
   const usage = overview?.usage;
   const branches = overview?.branches || [];
   const modules = overview?.modules || [];
+  const projectRepositories = overview?.projectRepositories || [];
+  const allModulesStorage = overview?.allModulesStorage || [];
 
   const status = storageConn?.connectionStatus || health?.connectionStatus || 'disconnected';
   const isUnlinked = status === 'unlinked';
@@ -111,14 +122,18 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
 
   const handleOpenRepoPicker = async () => {
     setIsRepoPickerOpen(true);
+    setWhereToStoreMode(projectRepositories.length > 0 ? 'project_used' : 'add_new');
+    setAddNewSubMode('create_repo');
+    setNewRepoName('');
+    setNewRepoPrivate(true);
     setIsReposLoading(true);
-    setSelectedRepoFullName(repoFullName || '');
-    setCustomBranchInput(storageConn?.defaultBranch || '');
+    setSelectedRepoFullName(repoFullName || projectRepositories[0]?.fullName || '');
+    setCustomBranchInput(storageConn?.defaultBranch || projectRepositories[0]?.defaultBranch || 'main');
     try {
       const res = await documentService.listStorageRepos(projectId);
       if (res.success && res.data?.repos) {
         setRepos(res.data.repos);
-        if (!repoFullName && res.data.repos.length > 0) {
+        if (!repoFullName && projectRepositories.length === 0 && res.data.repos.length > 0) {
           setSelectedRepoFullName(res.data.repos[0].fullName);
           setCustomBranchInput(res.data.repos[0].defaultBranch);
         }
@@ -182,21 +197,54 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
 
   const handleConfirmRelinkRepo = async (e: React.FormEvent) => {
     e.preventDefault();
-    const chosen = repos.find((r) => r.fullName === selectedRepoFullName);
-    if (!chosen) {
-      toast.error('Repository Required', 'Please select a GitHub repository.');
-      return;
-    }
-
     setIsRelinking(true);
     try {
+      if (whereToStoreMode === 'add_new' && addNewSubMode === 'create_repo') {
+        if (!newRepoName.trim()) {
+          toast.error('Repository Name Required', 'Enter a name for the new repository.');
+          return;
+        }
+        const res = await documentService.relinkStorage(projectId, {
+          createNew: true,
+          repositoryName: newRepoName.trim(),
+          isPrivate: newRepoPrivate,
+          branch: customBranchInput.trim() || 'main',
+        });
+        if (res.success) {
+          toast.success(
+            'Repository Created & Linked',
+            `Created "${res.data?.fullName || newRepoName.trim()}" and connected project storage.`
+          );
+          setIsRepoPickerOpen(false);
+          await loadOverview();
+        } else {
+          toast.error('Creation Failed', res.error || 'Could not create and link repository');
+        }
+        return;
+      }
+
+      const projectRepoMatch = projectRepositories.find((r) => r.fullName === selectedRepoFullName);
+      const githubRepoMatch = repos.find((r) => r.fullName === selectedRepoFullName);
+      const owner = projectRepoMatch?.owner || githubRepoMatch?.owner;
+      const repositoryName = projectRepoMatch?.repositoryName || githubRepoMatch?.name;
+      const fallbackBranch =
+        projectRepoMatch?.defaultBranch || githubRepoMatch?.defaultBranch || 'main';
+
+      if (!owner || !repositoryName) {
+        toast.error('Repository Required', 'Please select a GitHub repository.');
+        return;
+      }
+
       const res = await documentService.relinkStorage(projectId, {
-        owner: chosen.owner,
-        repositoryName: chosen.name,
-        branch: customBranchInput.trim() || chosen.defaultBranch,
+        owner,
+        repositoryName,
+        branch: customBranchInput.trim() || fallbackBranch,
       });
       if (res.success) {
-        toast.success('Repository Linked', `Document storage is now linked to ${chosen.fullName}.`);
+        toast.success(
+          'Repository Linked',
+          `Project storage is now linked to ${owner}/${repositoryName}.`
+        );
         setIsRepoPickerOpen(false);
         await loadOverview();
       } else {
@@ -249,7 +297,19 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
       />
 
       <div className="px-6 sm:px-8 space-y-2 pb-12">
-        {isLoading ? (
+        {!gitLoading && !hasGitLogin ? (
+          <div className="rounded-2xl border border-[#27272A] bg-[#111216] p-8 text-center space-y-4 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#27272A] flex items-center justify-center mx-auto text-zinc-400">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-semibold text-white">Storage Modules Disabled</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed max-w-md mx-auto">
+                DevFlow stores project files and documents in your Git repository. Connect a Git account (GitHub or GitLab) in Git Integrations first to enable Storage.
+              </p>
+            </div>
+          </div>
+        ) : isLoading ? (
           <div className="py-8 space-y-5 animate-pulse">
             <div className="rounded-2xl border border-[#27272A] bg-[#0E0F14] p-6 h-48" />
             <div className="rounded-2xl border border-[#27272A] bg-[#0E0F14] p-6 h-40" />
@@ -408,7 +468,7 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 bg-[#161820] hover:bg-[#1E202B] border border-[#27272A] transition-colors cursor-pointer"
                         >
                           <Link2 size={13} />
-                          <span>Relink / Switch Repo</span>
+                          <span>Where to Store / Switch Repo</span>
                         </button>
                         <button
                           type="button"
@@ -441,7 +501,7 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 bg-[#161820] hover:bg-[#1E202B] border border-[#27272A] transition-colors cursor-pointer"
                         >
                           <Link2 size={13} />
-                          <span>Link Existing Repo</span>
+                          <span>Where to Store (Add / Use Repo)</span>
                         </button>
                       </>
                     )}
@@ -578,12 +638,99 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
               )}
             </SettingsSection>
 
-            {/* ─── Section 3: Submodule Isolation Map ─────────────────────── */}
+            {/* ─── Section 3: Submodule Isolation & Project-Wide Module Repos ─ */}
             <SettingsSection
               id="storage-modules"
-              title="Document Submodules Across Project Modules"
-              description="Each Documents submodule keeps its own isolated file explorer & folders while contributing toward the combined repository quota."
+              title="Repositories Across Project Modules"
+              description="Inspect repositories used by custom modules and predefined built-in modules, plus isolated storage scopes for Documents."
             >
+              {/* All Project Modules Repo Registry */}
+              {allModulesStorage.length > 0 && (
+                <div className="space-y-3 mb-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                      <Layers size={13} style={{ color: accentColor }} />
+                      All Modules in This Project ({allModulesStorage.length})
+                    </span>
+                    <div className="flex items-center bg-[#0B0C10] border border-[#27272A] rounded-lg p-0.5">
+                      {(
+                        [
+                          { id: 'all', label: 'All Modules' },
+                          { id: 'custom', label: 'Custom Modules' },
+                          { id: 'predefined', label: 'Predefined Modules' },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setModuleKindFilter(tab.id)}
+                          className={cn(
+                            'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer',
+                            moduleKindFilter === tab.id
+                              ? 'bg-white/10 text-white'
+                              : 'text-zinc-400 hover:text-zinc-200'
+                          )}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {allModulesStorage
+                      .filter((m) => moduleKindFilter === 'all' || m.kind === moduleKindFilter)
+                      .map((m) => (
+                        <div
+                          key={m.submoduleId}
+                          className="rounded-xl border border-[#27272A] bg-[#0E0F14]/95 p-3.5 flex flex-col justify-between gap-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h4 className="text-xs font-semibold text-white truncate">
+                                  {m.submoduleName}
+                                </h4>
+                                <span
+                                  className={cn(
+                                    'text-[9.5px] font-mono px-1.5 py-0.5 rounded border',
+                                    m.kind === 'custom'
+                                      ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+                                      : 'bg-blue-500/10 text-blue-300 border-blue-500/25'
+                                  )}
+                                >
+                                  {m.kind === 'custom' ? 'Custom Module' : 'Predefined'}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-zinc-500 mt-0.5">
+                                {m.moduleName} · {m.usageSummary}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#27272A]/60">
+                            {m.reposUsed.length > 0 ? (
+                              m.reposUsed.map((rName) => (
+                                <span
+                                  key={rName}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#161822] border border-[#27272A] font-mono text-[10.5px] text-zinc-200"
+                                >
+                                  <FolderGit2 size={11} style={{ color: accentColor }} />
+                                  {rName}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-[10.5px] text-zinc-500 font-mono">
+                                Stored in DevFlow Project DB
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
               {modules.length === 0 ? (
                 <div className="rounded-2xl border border-[#27272A] bg-[#0E0F14]/90 p-6 text-center text-xs text-zinc-500">
                   No Documents submodules have been added to Project Modules yet.
@@ -651,18 +798,18 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
         )}
       </div>
 
-      {/* ─── Relink / Switch Repository Modal ─────────────────────────────── */}
+      {/* ─── Where to Store / Switch Repository Modal ──────────────────── */}
       {isRepoPickerOpen && (
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-[#11131A] border border-[#27272A] shadow-2xl overflow-visible">
-            <div className="p-5 border-b border-[#27272A] flex items-center justify-between">
+          <div className="w-full max-w-xl rounded-2xl bg-[#11131A] border border-[#27272A] shadow-2xl overflow-visible">
+            <div className="p-5 border-b border-[#27272A] flex items-center justify-between rounded-t-2xl">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Link2 size={16} style={{ color: accentColor }} />
-                  Relink Document Storage Repository
+                  <HardDrive size={16} style={{ color: accentColor }} />
+                  Where to Store Files
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Select an accessible GitHub repository to store and serve DevFlow documents.
+                  Add a new GitHub repository or reuse one already connected across custom & predefined modules in this project.
                 </p>
               </div>
               <button
@@ -675,27 +822,128 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
             </div>
 
             <form onSubmit={handleConfirmRelinkRepo} className="p-5 space-y-4 text-xs">
-              {isReposLoading ? (
-                <div className="py-8 flex items-center justify-center gap-2 text-zinc-400">
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>Loading your GitHub repositories...</span>
-                </div>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-300 mb-1.5">
-                      GitHub Repository
-                    </label>
-                    <AnimatedSelect
-                      value={selectedRepoFullName}
-                      onChange={(val) => {
-                        setSelectedRepoFullName(val);
-                        const match = repos.find((r) => r.fullName === val);
-                        if (match) setCustomBranchInput(match.defaultBranch);
-                      }}
-                      options={repoSelectOptions}
-                      placeholder="Choose a GitHub repository..."
-                    />
+              {/* Two Primary Where-To-Store Mode Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setWhereToStoreMode('project_used')}
+                  className={cn(
+                    'p-3 rounded-xl border text-left transition-all cursor-pointer',
+                    whereToStoreMode === 'project_used'
+                      ? 'bg-[#171923] text-white'
+                      : 'bg-[#0B0C10] border-[#27272A] text-zinc-400 hover:text-zinc-200'
+                  )}
+                  style={
+                    whereToStoreMode === 'project_used'
+                      ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}40` }
+                      : undefined
+                  }
+                >
+                  <div className="font-semibold text-white flex items-center gap-1.5">
+                    <FolderGit2 size={13} style={{ color: accentColor }} />
+                    Use Already Used Repo
+                  </div>
+                  <div className="text-[10.5px] text-zinc-400 mt-0.5">
+                    Pick from repos used in this project ({projectRepositories.length})
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setWhereToStoreMode('add_new')}
+                  className={cn(
+                    'p-3 rounded-xl border text-left transition-all cursor-pointer',
+                    whereToStoreMode === 'add_new'
+                      ? 'bg-[#171923] text-white'
+                      : 'bg-[#0B0C10] border-[#27272A] text-zinc-400 hover:text-zinc-200'
+                  )}
+                  style={
+                    whereToStoreMode === 'add_new'
+                      ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}40` }
+                      : undefined
+                  }
+                >
+                  <div className="font-semibold text-white flex items-center gap-1.5">
+                    <Plus size={13} style={{ color: accentColor }} />
+                    Add New Repository
+                  </div>
+                  <div className="text-[10.5px] text-zinc-400 mt-0.5">
+                    Create a new repo or pick from GitHub
+                  </div>
+                </button>
+              </div>
+
+              {whereToStoreMode === 'project_used' ? (
+                <div className="space-y-3">
+                  <div className="max-h-56 overflow-y-auto space-y-2 pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
+                    {projectRepositories.length === 0 ? (
+                      <div className="p-5 rounded-xl border border-dashed border-[#27272A] text-center text-zinc-500">
+                        No repositories have been used in this project yet. Switch to{' '}
+                        <button
+                          type="button"
+                          onClick={() => setWhereToStoreMode('add_new')}
+                          className="underline text-zinc-200 cursor-pointer"
+                        >
+                          Add New Repository
+                        </button>
+                        .
+                      </div>
+                    ) : (
+                      projectRepositories.map((pr) => {
+                        const selected = selectedRepoFullName === pr.fullName;
+                        return (
+                          <div
+                            key={pr.fullName}
+                            onClick={() => {
+                              setSelectedRepoFullName(pr.fullName);
+                              setCustomBranchInput(pr.defaultBranch);
+                            }}
+                            className={cn(
+                              'p-3 rounded-xl border cursor-pointer transition-all space-y-2',
+                              selected
+                                ? 'bg-[#171923]'
+                                : 'bg-[#0B0C10] border-[#27272A] hover:border-zinc-600'
+                            )}
+                            style={
+                              selected
+                                ? {
+                                    borderColor: accentColor,
+                                    boxShadow: `0 0 0 1px ${accentColor}40`,
+                                  }
+                                : undefined
+                            }
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono font-semibold text-white truncate">
+                                {pr.fullName}
+                              </span>
+                              <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                                branch: {pr.defaultBranch}
+                              </span>
+                            </div>
+
+                            {pr.usedByModules.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {pr.usedByModules.map((u, idx) => (
+                                  <span
+                                    key={`${u.submoduleId}-${idx}`}
+                                    className={cn(
+                                      'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] border',
+                                      u.kind === 'custom'
+                                        ? 'bg-purple-500/10 text-purple-200 border-purple-500/25'
+                                        : 'bg-blue-500/10 text-blue-200 border-blue-500/25'
+                                    )}
+                                  >
+                                    <span>{u.submoduleName}</span>
+                                    <span className="opacity-65">({u.kind})</span>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
 
                   <div>
@@ -707,10 +955,134 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
                       value={customBranchInput}
                       onChange={(e) => setCustomBranchInput(e.target.value)}
                       placeholder="main"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0C10] border border-[#27272A] text-white font-mono text-xs focus:outline-none focus:border-zinc-500"
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#0B0C10] border border-[#27272A] text-white font-mono text-xs focus:outline-none focus:border-zinc-500"
                     />
                   </div>
-                </>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-1.5 bg-[#0B0C10] p-1 rounded-xl border border-[#27272A]">
+                    <button
+                      type="button"
+                      onClick={() => setAddNewSubMode('create_repo')}
+                      className={cn(
+                        'py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer',
+                        addNewSubMode === 'create_repo'
+                          ? 'bg-white/10 text-white'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      )}
+                    >
+                      Create New GitHub Repo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAddNewSubMode('existing_github')}
+                      className={cn(
+                        'py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer',
+                        addNewSubMode === 'existing_github'
+                          ? 'bg-white/10 text-white'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      )}
+                    >
+                      Pick Account GitHub Repo
+                    </button>
+                  </div>
+
+                  {addNewSubMode === 'create_repo' ? (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                          New Repository Name <span className="text-red-400">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={newRepoName}
+                          onChange={(e) => setNewRepoName(e.target.value)}
+                          placeholder="e.g. devflow-project-assets"
+                          className="w-full px-3.5 py-2 rounded-xl bg-[#0B0C10] border border-[#27272A] text-white font-mono text-xs focus:outline-none focus:border-zinc-500"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                            Visibility
+                          </label>
+                          <div className="grid grid-cols-2 gap-1 bg-[#0B0C10] p-1 rounded-xl border border-[#27272A]">
+                            {[
+                              { label: 'Private', val: true },
+                              { label: 'Public', val: false },
+                            ].map((opt) => (
+                              <button
+                                key={opt.label}
+                                type="button"
+                                onClick={() => setNewRepoPrivate(opt.val)}
+                                className={cn(
+                                  'py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors',
+                                  newRepoPrivate === opt.val
+                                    ? 'bg-white/10 text-white'
+                                    : 'text-zinc-400 hover:text-zinc-200'
+                                )}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                            Default Branch
+                          </label>
+                          <input
+                            type="text"
+                            value={customBranchInput}
+                            onChange={(e) => setCustomBranchInput(e.target.value)}
+                            placeholder="main"
+                            className="w-full px-3 py-1.5 rounded-xl bg-[#0B0C10] border border-[#27272A] text-white font-mono text-xs focus:outline-none focus:border-zinc-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : isReposLoading ? (
+                    <div className="py-8 flex items-center justify-center gap-2 text-zinc-400">
+                      <Loader2 size={16} className="animate-spin" />
+                      <span>Loading your GitHub repositories...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <label className="block text-[11px] font-medium text-zinc-300 mb-1.5">
+                          GitHub Repository
+                        </label>
+                        <AnimatedSelect
+                          value={selectedRepoFullName}
+                          onChange={(val) => {
+                            setSelectedRepoFullName(val);
+                            const match = repos.find((r) => r.fullName === val);
+                            if (match) setCustomBranchInput(match.defaultBranch);
+                          }}
+                          options={repoSelectOptions}
+                          placeholder="Choose a GitHub repository..."
+                          dropdownMinWidth="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-medium text-zinc-300 mb-1.5">
+                          Default Storage Branch
+                        </label>
+                        <input
+                          type="text"
+                          value={customBranchInput}
+                          onChange={(e) => setCustomBranchInput(e.target.value)}
+                          placeholder="main"
+                          className="w-full px-3.5 py-2 rounded-xl bg-[#0B0C10] border border-[#27272A] text-white font-mono text-xs focus:outline-none focus:border-zinc-500"
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
               )}
 
               <div className="pt-2 flex items-center justify-end gap-2">
@@ -723,7 +1095,16 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
                 </button>
                 <button
                   type="submit"
-                  disabled={isReposLoading || isRelinking || !selectedRepoFullName}
+                  disabled={
+                    isRelinking ||
+                    (whereToStoreMode === 'project_used' && !selectedRepoFullName) ||
+                    (whereToStoreMode === 'add_new' &&
+                      addNewSubMode === 'create_repo' &&
+                      !newRepoName.trim()) ||
+                    (whereToStoreMode === 'add_new' &&
+                      addNewSubMode === 'existing_github' &&
+                      (isReposLoading || !selectedRepoFullName))
+                  }
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
                   style={{
                     backgroundColor: accentColor,
@@ -731,7 +1112,13 @@ export const ProjectStorageSettingsTab: React.FC<ProjectStorageSettingsTabProps>
                   }}
                 >
                   {isRelinking ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}
-                  <span>{isRelinking ? 'Linking...' : 'Link Repository'}</span>
+                  <span>
+                    {isRelinking
+                      ? 'Saving...'
+                      : whereToStoreMode === 'add_new' && addNewSubMode === 'create_repo'
+                      ? 'Create & Link Repository'
+                      : 'Use Selected Repository'}
+                  </span>
                 </button>
               </div>
             </form>

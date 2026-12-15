@@ -47,7 +47,7 @@ export const WhiteboardShareModal: React.FC<WhiteboardShareModalProps> = ({
   boardId,
   onShareStatusChange,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [permission, setPermission] = useState<WhiteboardSharePermission>('view');
   const [shareConfig, setShareConfig] = useState<WhiteboardShareConfig | null>(null);
   const [isSharingActive, setIsSharingActive] = useState(false);
@@ -321,9 +321,9 @@ export const WhiteboardShareModal: React.FC<WhiteboardShareModalProps> = ({
                       'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all shrink-0 shadow-sm',
                       copied
                         ? 'bg-emerald-500 text-white'
-                        : 'text-white hover:opacity-90'
+                        : 'hover:opacity-90'
                     )}
-                    style={!copied ? { backgroundColor: accentColor } : undefined}
+                    style={!copied ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
                     title="Copy link"
                   >
                     {copied ? (
@@ -376,8 +376,8 @@ export const WhiteboardShareModal: React.FC<WhiteboardShareModalProps> = ({
                 <button
                   type="button"
                   onClick={handleEnableSharing}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg cursor-pointer transition-transform active:scale-95 hover:opacity-95"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg cursor-pointer transition-transform active:scale-95 hover:opacity-95"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Globe size={13} />
                   <span>Enable Share Link</span>

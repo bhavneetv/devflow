@@ -214,7 +214,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
   const { currentOrganization } = useOrganization();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   const targetSlug = organizationSlug || currentOrganization?.slug;
   const targetOrgId = organizationId || currentOrganization?.id;
@@ -853,8 +853,8 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                       {projectInitials}
                       {avatarType === 'initials' && (
                         <div
-                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                          style={{ backgroundColor: accentColor }}
+                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           <Check size={8} strokeWidth={3} />
                         </div>
@@ -889,8 +889,8 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                           <IconComp size={14} strokeWidth={2.2} />
                           {isSelected && (
                             <div
-                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                              style={{ backgroundColor: accentColor }}
+                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               <Check size={8} strokeWidth={3} />
                             </div>
@@ -922,8 +922,8 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                       )}
                       {isCurrentMoreIcon && (
                         <div
-                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                          style={{ backgroundColor: accentColor }}
+                          className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           <Check size={8} strokeWidth={3} />
                         </div>
@@ -972,10 +972,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                                 }}
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                                   isSelected
-                                    ? 'text-zinc-950 font-bold scale-105 shadow'
+                                    ? 'font-bold scale-105 shadow'
                                     : 'hover:bg-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
-                                style={isSelected ? { backgroundColor: accentColor } : undefined}
+                                style={isSelected ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
                                 title={icon.name}
                               >
                                 <IconComponent size={14} />
@@ -1428,9 +1428,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   onClick={
                     step === 1 ? handleProceedToStep2 : handleProceedToStep3
                   }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-black hover:brightness-110 active:scale-[0.98] shadow-md transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:brightness-110 active:scale-[0.98] shadow-md transition-all cursor-pointer"
                   style={{
                     backgroundColor: accentColor,
+                    color: contrastTextColor,
                     boxShadow: `0 4px 14px ${accentColor}40`,
                   }}
                 >
@@ -1442,15 +1443,16 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   type="button"
                   disabled={isSubmitting || !title.trim()}
                   onClick={handleSaveProject}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-black disabled:opacity-50 shadow-lg hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 shadow-lg hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: accentColor,
+                    color: contrastTextColor,
                     boxShadow: `0 4px 14px ${accentColor}40`,
                   }}
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 size={13} className="animate-spin text-black" />
+                      <Loader2 size={13} className="animate-spin" />
                       <span>Initiating...</span>
                     </>
                   ) : (

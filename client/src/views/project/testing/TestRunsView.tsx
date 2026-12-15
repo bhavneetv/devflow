@@ -79,7 +79,7 @@ export const TestRunsView: React.FC<TestRunsViewProps> = ({
   const { id, runId: routeRunId, submoduleId: routeSubId } = useParams<{ id: string; runId?: string; submoduleId?: string }>();
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { goToSubmodule } = useTestingNavigation(projectId);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -533,8 +533,8 @@ export const TestRunsView: React.FC<TestRunsViewProps> = ({
                 });
                 setCreateRunOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               New Test Run
@@ -993,8 +993,8 @@ export const TestRunsView: React.FC<TestRunsViewProps> = ({
                             type="button"
                             disabled={savingExec}
                             onClick={() => void handleSaveExecution()}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg"
-                            style={{ backgroundColor: accentColor }}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             {savingExec ? 'Saving...' : 'Save Execution Result'}
@@ -1201,8 +1201,8 @@ export const TestRunsView: React.FC<TestRunsViewProps> = ({
                 <button
                   type="submit"
                   disabled={creatingRun}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Check className="w-3.5 h-3.5" />
                   {creatingRun ? 'Starting...' : 'Start Test Run'}
@@ -1363,8 +1363,8 @@ export const TestRunsView: React.FC<TestRunsViewProps> = ({
                 <button
                   type="submit"
                   disabled={linkingDefect || !linkDefectId}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {linkingDefect ? 'Linking...' : 'Link Defect'}
                 </button>

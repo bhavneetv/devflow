@@ -32,7 +32,7 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
   inlineHeightClassName = 'h-[min(82vh,880px)] min-h-[540px]',
   extraToolbarActions,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [fitMode, setFitMode] = useState<PdfFitMode>('Fit');
   const [showNavPanes, setShowNavPanes] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -92,9 +92,9 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
               title="Fit entire PDF page inside viewport"
               className={cn(
                 'px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer',
-                fitMode === 'Fit' ? 'text-[#0A0B10] font-semibold' : 'text-zinc-400 hover:text-white'
+                fitMode === 'Fit' ? 'font-semibold' : 'text-zinc-400 hover:text-white'
               )}
-              style={fitMode === 'Fit' ? { backgroundColor: accentColor } : undefined}
+              style={fitMode === 'Fit' ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
             >
               <BookOpen size={11} />
               <span>Full Page</span>
@@ -105,9 +105,9 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
               title="Fit PDF width across viewer"
               className={cn(
                 'px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer',
-                fitMode === 'FitH' ? 'text-[#0A0B10] font-semibold' : 'text-zinc-400 hover:text-white'
+                fitMode === 'FitH' ? 'font-semibold' : 'text-zinc-400 hover:text-white'
               )}
-              style={fitMode === 'FitH' ? { backgroundColor: accentColor } : undefined}
+              style={fitMode === 'FitH' ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
             >
               <RectangleHorizontal size={11} />
               <span>Fit Width</span>
@@ -149,8 +149,8 @@ export const PdfDocumentViewer: React.FC<PdfDocumentViewerProps> = ({
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
             title={fullscreen ? 'Exit full page view (Esc)' : 'Expand to full screen page view'}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#0A0B10] inline-flex items-center gap-1 transition-all hover:brightness-110 cursor-pointer"
-            style={{ backgroundColor: accentColor }}
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition-all hover:brightness-110 cursor-pointer"
+            style={{ backgroundColor: accentColor, color: contrastTextColor }}
           >
             {fullscreen ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
             <span>{fullscreen ? 'Exit Full' : 'Full Screen'}</span>

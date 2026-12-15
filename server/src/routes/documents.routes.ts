@@ -1662,7 +1662,7 @@ documentsRouter.get('/storage', async (req: Request, res: Response) => {
     if (notFound) return res.status(404).json({ success: false, error: 'Project not found' });
     if (!allowed) return res.status(403).json({ success: false, error: 'Unauthorized' });
 
-    const [storageConn, health, repoStats, allDocs, docSubmodules] = await Promise.all([
+    const [storageConn, health, repoStats, allDocs, allProjectSubmodules, gitRepoConns, customDefs] = await Promise.all([
       (prisma as any).projectStorageConnection.findUnique({
         where: { projectId },
         include: {
@@ -1678,17 +1678,32 @@ documentsRouter.get('/storage', async (req: Request, res: Response) => {
         select: { id: true, sizeBytes: true, branch: true, submoduleId: true },
       }),
       prisma.projectSubmodule.findMany({
-        where: {
-          projectId,
-          type: 'built_in',
-          builtInKey: { in: DOC_BUILTIN_KEYS },
-        },
+        where: { projectId },
         include: {
           module: { select: { id: true, name: true } },
         },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       }),
+      (prisma as any).gitRepositoryConnection.findMany({
+        where: { projectId },
+        include: {
+          providerConnection: { select: { provider: true, accountName: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
+      (prisma as any).customModuleDefinition.findMany({
+        where: { projectId },
+        include: {
+          submodule: {
+            include: { module: { select: { id: true, name: true } } },
+          },
+        },
+      }),
     ]);
+
+    const docSubmodules = allProjectSubmodules.filter(
+      (s: any) => s.type === 'built_in' && DOC_BUILTIN_KEYS.includes(s.builtInKey)
+    );
 
     const defaultBranch = repoStats.defaultBranch || storageConn?.defaultBranch || 'main';
     const primarySubmodule = docSubmodules[0] || null;
@@ -1780,6 +1795,241 @@ documentsRouter.get('/storage', async (req: Request, res: Response) => {
       return b.trackedBytes - a.trackedBytes;
     });
 
+    // Build project-wide repository usage registry across predefined & custom modules
+    const repoRegistryMap = new Map<
+      string,
+      {
+        fullName: string;
+        owner: string;
+        repositoryName: string;
+        provider: string;
+        defaultBranch: string;
+        webUrl: string;
+        isStorageRepo: boolean;
+        gitRepoId?: number;
+        usedByModules: Array<{
+          submoduleId: number | null;
+          submoduleName: string;
+          moduleName: string;
+          kind: 'custom' | 'predefined';
+          usageLabel: string;
+        }>;
+      }
+    >();
+
+    const ensureRepoEntry = (
+      fullName: string,
+      meta: {
+        owner: string;
+        repositoryName: string;
+        provider?: string;
+        defaultBranch?: string;
+        webUrl?: string;
+        isStorageRepo?: boolean;
+        gitRepoId?: number;
+      }
+    ) => {
+      const key = fullName.toLowerCase();
+      if (!repoRegistryMap.has(key)) {
+        repoRegistryMap.set(key, {
+          fullName,
+          owner: meta.owner,
+          repositoryName: meta.repositoryName,
+          provider: meta.provider || 'github',
+          defaultBranch: meta.defaultBranch || 'main',
+          webUrl: meta.webUrl || '',
+          isStorageRepo: Boolean(meta.isStorageRepo),
+          gitRepoId: meta.gitRepoId,
+          usedByModules: [],
+        });
+      } else if (meta.isStorageRepo) {
+        repoRegistryMap.get(key)!.isStorageRepo = true;
+      }
+      return repoRegistryMap.get(key)!;
+    };
+
+    const addRepoUsage = (
+      repoEntry: ReturnType<typeof ensureRepoEntry>,
+      usage: {
+        submoduleId: number | null;
+        submoduleName: string;
+        moduleName: string;
+        kind: 'custom' | 'predefined';
+        usageLabel: string;
+      }
+    ) => {
+      const exists = repoEntry.usedByModules.some(
+        (u) => u.submoduleId === usage.submoduleId && u.usageLabel === usage.usageLabel
+      );
+      if (!exists) repoEntry.usedByModules.push(usage);
+    };
+
+    const storageFullName =
+      storageConn?.providerOwner && storageConn?.repositoryName
+        ? `${storageConn.providerOwner}/${storageConn.repositoryName}`
+        : null;
+
+    if (storageFullName) {
+      const stEntry = ensureRepoEntry(storageFullName, {
+        owner: storageConn.providerOwner,
+        repositoryName: storageConn.repositoryName,
+        provider: storageConn.provider || 'github',
+        defaultBranch: storageConn.defaultBranch || 'main',
+        webUrl: storageConn.repositoryUrl || '',
+        isStorageRepo: true,
+      });
+      for (const m of modules) {
+        addRepoUsage(stEntry, {
+          submoduleId: m.submoduleId,
+          submoduleName: m.submoduleName,
+          moduleName: m.moduleName,
+          kind: 'predefined',
+          usageLabel: m.storageMode === 'branch' ? `Documents (Branch: ${m.branchName})` : `Documents (/${m.folderPath})`,
+        });
+      }
+    }
+
+    const gitKeys = ['git-overview', 'repositories', 'pulls', 'git-commits', 'git-code'];
+    const gitPredefinedSubs = allProjectSubmodules.filter(
+      (s: any) => s.type === 'built_in' && gitKeys.includes(s.builtInKey || '')
+    );
+    const repoById = new Map<number, any>();
+
+    for (const gr of gitRepoConns || []) {
+      repoById.set(gr.id, gr);
+      const fullName = gr.fullName || `${gr.owner}/${gr.name}`;
+      const rEntry = ensureRepoEntry(fullName, {
+        owner: gr.owner,
+        repositoryName: gr.name,
+        provider: gr.providerConnection?.provider || 'github',
+        defaultBranch: gr.defaultBranch || 'main',
+        webUrl: gr.webUrl || '',
+        gitRepoId: gr.id,
+      });
+      for (const gs of gitPredefinedSubs) {
+        addRepoUsage(rEntry, {
+          submoduleId: gs.id,
+          submoduleName: gs.name,
+          moduleName: gs.module?.name || 'Module',
+          kind: 'predefined',
+          usageLabel: 'Git Integration',
+        });
+      }
+    }
+
+    const allModulesStorage: Array<{
+      submoduleId: number;
+      submoduleName: string;
+      moduleName: string;
+      kind: 'custom' | 'predefined';
+      builtInKey?: string | null;
+      reposUsed: string[];
+      usageSummary: string;
+    }> = [];
+
+    for (const sub of allProjectSubmodules) {
+      if (sub.type === 'custom' && !sub.builtInKey) {
+        const def = (customDefs || []).find((d: any) => d.submoduleId === sub.id);
+        let fields: any[] = [];
+        try {
+          fields = def?.fieldsJson ? JSON.parse(def.fieldsJson) : [];
+        } catch {
+          fields = [];
+        }
+        const reposUsed = new Set<string>();
+        const usageLabels = new Set<string>();
+
+        for (const fld of fields) {
+          const optKind = fld?.config?.optionSource?.kind;
+          if (optKind === 'git_merge' || optKind === 'git_commit' || optKind === 'git_branch') {
+            const targetRepoId = fld?.config?.optionSource?.targetRepoId;
+            const matchedRepos = targetRepoId
+              ? repoById.has(targetRepoId)
+                ? [repoById.get(targetRepoId)]
+                : []
+              : gitRepoConns || [];
+            for (const mr of matchedRepos) {
+              const fn = mr.fullName || `${mr.owner}/${mr.name}`;
+              reposUsed.add(fn);
+              usageLabels.add(fld.label || optKind);
+              const entry = ensureRepoEntry(fn, {
+                owner: mr.owner,
+                repositoryName: mr.name,
+                provider: mr.providerConnection?.provider || 'github',
+                defaultBranch: mr.defaultBranch || 'main',
+                webUrl: mr.webUrl || '',
+                gitRepoId: mr.id,
+              });
+              addRepoUsage(entry, {
+                submoduleId: sub.id,
+                submoduleName: sub.name,
+                moduleName: sub.module?.name || 'Custom',
+                kind: 'custom',
+                usageLabel: `Field: ${fld.label || optKind}`,
+              });
+            }
+          }
+        }
+
+        if (
+          storageFullName &&
+          fields.some((f: any) => f.type === 'file_upload' || f.type === 'image')
+        ) {
+          reposUsed.add(storageFullName);
+          usageLabels.add('Attachments');
+          const stEntry = repoRegistryMap.get(storageFullName.toLowerCase());
+          if (stEntry) {
+            addRepoUsage(stEntry, {
+              submoduleId: sub.id,
+              submoduleName: sub.name,
+              moduleName: sub.module?.name || 'Custom',
+              kind: 'custom',
+              usageLabel: 'File / Image Attachments',
+            });
+          }
+        }
+
+        allModulesStorage.push({
+          submoduleId: sub.id,
+          submoduleName: sub.name,
+          moduleName: sub.module?.name || 'Module',
+          kind: 'custom',
+          builtInKey: null,
+          reposUsed: Array.from(reposUsed),
+          usageSummary:
+            usageLabels.size > 0
+              ? Array.from(usageLabels).join(', ')
+              : `${fields.length} fields (DevFlow DB)`,
+        });
+      } else if (sub.type === 'built_in') {
+        const isDoc = DOC_BUILTIN_KEYS.includes(sub.builtInKey || '');
+        const isGit = gitKeys.includes(sub.builtInKey || '');
+        const reposUsed: string[] = [];
+        let usageSummary = 'Project Database';
+        if (isDoc && storageFullName) {
+          reposUsed.push(storageFullName);
+          const dm = modules.find((m) => m.submoduleId === sub.id);
+          usageSummary = dm
+            ? dm.storageMode === 'branch'
+              ? `Branch: ${dm.branchName}`
+              : `Folder: /${dm.folderPath}`
+            : 'Document Storage';
+        } else if (isGit && gitRepoConns?.length > 0) {
+          for (const gr of gitRepoConns) reposUsed.push(gr.fullName || `${gr.owner}/${gr.name}`);
+          usageSummary = `${gitRepoConns.length} Git ${gitRepoConns.length === 1 ? 'repo' : 'repos'} connected`;
+        }
+        allModulesStorage.push({
+          submoduleId: sub.id,
+          submoduleName: sub.name,
+          moduleName: sub.module?.name || 'Module',
+          kind: 'predefined',
+          builtInKey: sub.builtInKey,
+          reposUsed,
+          usageSummary,
+        });
+      }
+    }
+
     res.json({
       success: true,
       data: {
@@ -1796,6 +2046,8 @@ documentsRouter.get('/storage', async (req: Request, res: Response) => {
         },
         branches,
         modules,
+        projectRepositories: Array.from(repoRegistryMap.values()),
+        allModulesStorage,
       },
     });
   } catch (error: any) {
@@ -1867,12 +2119,18 @@ documentsRouter.post('/storage/relink', async (req: Request, res: Response) => {
       });
     }
 
-    const { owner, repositoryName, branch } = req.body || {};
-    const repoInfo = await GitHubDocumentStorageService.relinkRepository(
-      projectId,
-      project?.title || 'project',
-      { owner, repositoryName, branch }
-    );
+    const { owner, repositoryName, branch, createNew, isPrivate } = req.body || {};
+    const repoInfo = createNew
+      ? await GitHubDocumentStorageService.createAndLinkRepository(
+          projectId,
+          project?.title || 'project',
+          { repositoryName, isPrivate, branch }
+        )
+      : await GitHubDocumentStorageService.relinkRepository(
+          projectId,
+          project?.title || 'project',
+          { owner, repositoryName, branch }
+        );
 
     await (prisma as any).documentActivity.create({
       data: {

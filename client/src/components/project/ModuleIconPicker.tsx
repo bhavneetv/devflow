@@ -43,9 +43,14 @@ import {
   Check,
   X,
   PenTool,
+  Rocket,
+  UploadCloud,
+  History,
+  Server,
   LucideIcon,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 export interface IconOption {
   id: string;
@@ -106,6 +111,10 @@ export const MODULE_ICONS: IconOption[] = [
   { id: 'hash', label: 'Hash Tag', category: 'General', icon: Hash },
   { id: 'sliders', label: 'Sliders', category: 'General', icon: Sliders },
   { id: 'pen-tool', label: 'Whiteboard', category: 'General', icon: PenTool },
+  { id: 'rocket', label: 'Release', category: 'Planning', icon: Rocket },
+  { id: 'upload-cloud', label: 'Deployment', category: 'Development', icon: UploadCloud },
+  { id: 'server', label: 'Environment Server', category: 'Development', icon: Server },
+  { id: 'history', label: 'Changelog History', category: 'Documentation', icon: History },
 ];
 
 const ICON_MAP = new Map<string, LucideIcon>();
@@ -245,8 +254,8 @@ export const ModuleIconPicker: React.FC<ModuleIconPickerProps> = ({
               <Icon size={15} strokeWidth={isSelected ? 2.3 : 1.9} />
               {isSelected && (
                 <div
-                  className="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow-sm ring-1 ring-[#0E0F14]"
-                  style={{ backgroundColor: accentColor }}
+                  className="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow-sm ring-1 ring-[#0E0F14]"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   <Check size={7} strokeWidth={3.5} />
                 </div>

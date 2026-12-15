@@ -6,6 +6,7 @@ import { NavigationProvider } from './context/NavigationContext';
 import { ChatProvider } from './context/ChatContext';
 import { OrganizationProvider, useOrganization } from './context/OrganizationContext';
 import { ToastProvider } from './context/ToastContext';
+import { PageBranchLoader } from './components/common/TerminalModuleLoader';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { OverviewView } from './views/OverviewView';
 import { InboxView } from './views/InboxView';
@@ -31,6 +32,9 @@ import { TestRunsView } from './views/project/testing/TestRunsView';
 import { DefectsView } from './views/project/testing/DefectsView';
 import { TestReportsView } from './views/project/testing/TestReportsView';
 import { TestingSettingsView } from './views/project/testing/TestingSettingsView';
+import { ReleasesView } from './views/project/releaseOps/ReleasesView';
+import { DeploymentLogsView } from './views/project/releaseOps/DeploymentLogsView';
+import { ChangelogView } from './views/project/releaseOps/ChangelogView';
 import { PublicDocumentShareView } from './views/public/PublicDocumentShareView';
 import { TeamView } from './views/TeamView';
 import { SettingsView } from './views/SettingsView';
@@ -68,11 +72,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const { isAuthenticated, isLoading, isOnboardingCompleted } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#08090B] flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <PageBranchLoader fullScreen />;
   }
 
   if (!isAuthenticated) {
@@ -91,11 +91,7 @@ const RootOrganizationRoute: React.FC = () => {
   const { currentOrganization, organizations, isLoading } = useOrganization();
 
   if (isLoading) {
-    return (
-      <div className="min-h-[500px] flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-[#A78BFA] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <PageBranchLoader fullScreen={false} />;
   }
 
   if (organizations.length === 0) {
@@ -207,6 +203,9 @@ export const App: React.FC = () => {
                             <Route path="/organizations/:organizationSlug/projects/:id/defects" element={<DefectsView />} />
                             <Route path="/organizations/:organizationSlug/projects/:id/test-reports" element={<TestReportsView />} />
                             <Route path="/organizations/:organizationSlug/projects/:id/testing-settings" element={<TestingSettingsView />} />
+                            <Route path="/organizations/:organizationSlug/projects/:id/releases" element={<ReleasesView />} />
+                            <Route path="/organizations/:organizationSlug/projects/:id/deployment-log" element={<DeploymentLogsView />} />
+                            <Route path="/organizations/:organizationSlug/projects/:id/changelog" element={<ChangelogView />} />
 
                             <Route path="/organizations/:organizationSlug/activity" element={<OrganizationActivityView />} />
                             <Route path="/organizations/:organizationSlug/settings" element={<OrganizationSettingsView />} />
@@ -281,6 +280,9 @@ export const App: React.FC = () => {
                             <Route path="/projects/:id/defects" element={<DefectsView />} />
                             <Route path="/projects/:id/test-reports" element={<TestReportsView />} />
                             <Route path="/projects/:id/testing-settings" element={<TestingSettingsView />} />
+                            <Route path="/projects/:id/releases" element={<ReleasesView />} />
+                            <Route path="/projects/:id/deployment-log" element={<DeploymentLogsView />} />
+                            <Route path="/projects/:id/changelog" element={<ChangelogView />} />
                             <Route path="/projects/:id/settings" element={<ProjectSettingsView />} />
                             <Route path="/projects/:id/settings/:section" element={<ProjectSettingsView />} />
                             <Route path="/projects/:id/modules/:moduleId" element={<SubmodulePlaceholderView />} />

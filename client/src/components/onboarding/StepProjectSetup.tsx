@@ -12,6 +12,7 @@ import {
   TEAM_SIZES,
   TeamSizeOption,
 } from '../../types/onboarding';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 interface StepProjectSetupProps {
   data: OnboardingData;
@@ -79,8 +80,8 @@ export const StepProjectSetup: React.FC<StepProjectSetupProps> = ({
                 </div>
                 {isSelected && (
                   <div
-                    className="w-6 h-6 rounded-full flex items-center justify-center text-zinc-950 shadow"
-                    style={{ backgroundColor: data.accentColor }}
+                    className="w-6 h-6 rounded-full flex items-center justify-center shadow"
+                    style={{ backgroundColor: data.accentColor, color: getAccentContrastColor(data.accentColor) }}
                   >
                     <Check size={14} strokeWidth={3} />
                   </div>

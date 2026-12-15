@@ -40,7 +40,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useOrganization } from '../../context/OrganizationContext';
-import { useAccentTheme } from '../../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { useToast } from '../../context/ToastContext';
 import { organizationService } from '../../services/organization.service';
 import { SettingsSectionNav, SettingsCategory } from '../../components/settings/SettingsSectionNav';
@@ -651,8 +651,8 @@ export const OrganizationSettingsView: React.FC = () => {
                             {orgInitials}
                             {avatarType === 'initials' && (
                               <div
-                                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                                style={{ backgroundColor: accentColor }}
+                                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                                style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                               >
                                 <Check size={8} strokeWidth={3} />
                               </div>
@@ -686,8 +686,8 @@ export const OrganizationSettingsView: React.FC = () => {
                                 <IconComp size={14} strokeWidth={2.2} />
                                 {isSelected && (
                                   <div
-                                    className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                                    style={{ backgroundColor: accentColor }}
+                                    className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                                    style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                                   >
                                     <Check size={8} strokeWidth={3} />
                                   </div>
@@ -718,8 +718,8 @@ export const OrganizationSettingsView: React.FC = () => {
                             )}
                             {isCurrentMoreIcon && (
                               <div
-                                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                                style={{ backgroundColor: accentColor }}
+                                className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                                style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                               >
                                 <Check size={8} strokeWidth={3} />
                               </div>
@@ -972,8 +972,8 @@ export const OrganizationSettingsView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSavingGeneral}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-md disabled:opacity-50 cursor-pointer hover:brightness-110 transition-all"
-                  style={{ backgroundColor: accentColor, boxShadow: `0 3px 14px ${accentColor}35` }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold shadow-md disabled:opacity-50 cursor-pointer hover:brightness-110 transition-all"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 3px 14px ${accentColor}35` }}
                 >
                   {isSavingGeneral ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                   <span>{isSavingGeneral ? 'Saving changes...' : 'Save Changes'}</span>
@@ -1220,8 +1220,8 @@ export const OrganizationSettingsView: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSendingInvite || !inviteEmail.trim()}
-                    className="h-9 px-4 rounded-lg text-xs font-semibold text-black hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 w-full sm:w-auto"
-                    style={{ backgroundColor: accentColor }}
+                    className="h-9 px-4 rounded-lg text-xs font-semibold hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 w-full sm:w-auto"
+                    style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                   >
                     {isSendingInvite ? <Loader2 size={13} className="animate-spin" /> : <UserPlus size={13} />}
                     <span>Send Invite</span>

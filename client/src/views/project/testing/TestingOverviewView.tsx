@@ -64,7 +64,7 @@ export const TestingOverviewView: React.FC<TestingOverviewViewProps> = ({
   const { id, submoduleId: routeSubId } = useParams<{ id: string; submoduleId?: string }>();
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { goToSubmodule } = useTestingNavigation(projectId);
 
@@ -131,8 +131,8 @@ export const TestingOverviewView: React.FC<TestingOverviewViewProps> = ({
               <button
                 type="button"
                 onClick={() => goToSubmodule('test-cases', { create: '1' })}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 <Plus className="w-3.5 h-3.5" />
                 Create Test Case
@@ -187,8 +187,8 @@ export const TestingOverviewView: React.FC<TestingOverviewViewProps> = ({
               <button
                 type="button"
                 onClick={() => goToSubmodule('test-cases', { create: '1' })}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 <Plus className="w-4 h-4" />
                 Create Test Case

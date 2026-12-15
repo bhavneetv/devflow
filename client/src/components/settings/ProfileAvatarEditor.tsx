@@ -26,7 +26,7 @@ export const ProfileAvatarEditor: React.FC<ProfileAvatarEditorProps> = ({
   currentAvatar,
   onSaveAvatar,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [selectedAvatar, setSelectedAvatar] = useState(currentAvatar);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -186,9 +186,10 @@ export const ProfileAvatarEditor: React.FC<ProfileAvatarEditorProps> = ({
           <button
             type="button"
             onClick={handleApply}
-            className="px-4 py-2 rounded-lg text-black font-semibold text-xs shadow-md transition-all"
+            className="px-4 py-2 rounded-lg font-semibold text-xs shadow-md transition-all"
             style={{
               backgroundColor: accentColor,
+              color: contrastTextColor,
               boxShadow: `0 2px 10px ${accentColor}40`,
             }}
           >

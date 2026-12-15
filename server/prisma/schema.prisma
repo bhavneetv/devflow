@@ -223,6 +223,13 @@ model User {
   reportedDefects         QaDefect[]               @relation("QaDefectReporter")
   verifiedDefects         QaDefect[]               @relation("QaDefectVerifier")
   testingActivities       TestingActivity[]        @relation("TestingActivityActor")
+  managedReleases         ProjectRelease[]         @relation("ReleaseManager")
+  createdReleases         ProjectRelease[]         @relation("ReleaseCreator")
+  executedDeployments     DeploymentLog[]          @relation("DeploymentExecutor")
+  createdDeployments      DeploymentLog[]          @relation("DeploymentCreator")
+  createdChangelogEntries ChangelogEntry[]         @relation("ChangelogCreator")
+  createdCustomEntries    CustomModuleEntry[]      @relation("CustomEntryCreator")
+  updatedCustomEntries    CustomModuleEntry[]      @relation("CustomEntryUpdater")
   createdAt               DateTime                 @default(now())
   updatedAt               DateTime                 @updatedAt
 
@@ -355,6 +362,10 @@ model Project {
   testExecutions        TestExecution[]
   qaDefects             QaDefect[]
   testingActivities     TestingActivity[]
+  releases              ProjectRelease[]
+  deploymentLogs        DeploymentLog[]
+  changelogEntries      ChangelogEntry[]
+  customModuleDefinitions CustomModuleDefinition[]
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
 
@@ -865,6 +876,10 @@ model ProjectSubmodule {
   testSuites         TestSuite[]
   testPlans          TestPlan[]
   testRuns           TestRun[]
+  releases           ProjectRelease[]
+  deploymentLogs     DeploymentLog[]
+  changelogEntries   ChangelogEntry[]
+  customDefinition   CustomModuleDefinition?
 
   @@unique([moduleId, name])
   @@index([projectId])
@@ -1234,6 +1249,7 @@ model DevelopmentTask {
   testCases       TestCase[]
   testPlans       TestPlan[]
   qaDefects       QaDefect[]
+  releaseTasks    ProjectReleaseTask[]
 
   @@unique([projectId, taskKey])
   @@index([projectId, status])
@@ -1795,5 +1811,168 @@ model TestingActivity {
   @@index([defectId])
   @@map("testing_activities")
 }
+
+// ─── RELEASE, DEPLOYMENT LOG & CHANGELOG MODULES ─────────────────────────────
+
+model ProjectRelease {
+  id                 Int               @id @default(autoincrement())
+  projectId          Int               @map("project_id")
+  project            Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectSubmoduleId Int?              @map("project_submodule_id")
+  projectSubmodule   ProjectSubmodule? @relation(fields: [projectSubmoduleId], references: [id], onDelete: SetNull)
+  releaseKey         String            @map("release_key")
+  sequenceNumber     Int               @map("sequence_number")
+  version            String
+  releaseDate        DateTime?         @map("release_date")
+  status             String            @default("Planned")
+  releaseNotes       String?           @map("release_notes") @db.LongText
+  includedPrsJson    String?           @map("included_prs_json") @db.LongText
+  releaseManagerId   Int?              @map("release_manager_id")
+  releaseManager     User?             @relation("ReleaseManager", fields: [releaseManagerId], references: [id], onDelete: SetNull)
+  createdById        Int?              @map("created_by")
+  createdBy          User?             @relation("ReleaseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  isArchived         Boolean           @default(false) @map("is_archived")
+  archivedAt         DateTime?         @map("archived_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  tasks            ProjectReleaseTask[]
+  deployments      DeploymentLog[]
+  changelogEntries ChangelogEntry[]
+
+  @@unique([projectId, releaseKey])
+  @@index([projectId, status])
+  @@index([projectSubmoduleId])
+  @@index([releaseManagerId])
+  @@map("project_releases")
+}
+
+model ProjectReleaseTask {
+  id        Int             @id @default(autoincrement())
+  releaseId Int             @map("release_id")
+  release   ProjectRelease  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  taskId    Int             @map("task_id")
+  task      DevelopmentTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@unique([releaseId, taskId])
+  @@index([taskId])
+  @@map("project_release_tasks")
+}
+
+model DeploymentLog {
+  id                 Int               @id @default(autoincrement())
+  projectId          Int               @map("project_id")
+  project            Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectSubmoduleId Int?              @map("project_submodule_id")
+  projectSubmodule   ProjectSubmodule? @relation(fields: [projectSubmoduleId], references: [id], onDelete: SetNull)
+  deployKey          String            @map("deploy_key")
+  sequenceNumber     Int               @map("sequence_number")
+  environment        String            @default("Staging")
+  version            String
+  releaseId          Int?              @map("release_id")
+  release            ProjectRelease?   @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  deployedAt         DateTime          @default(now()) @map("deployed_at")
+  deployedById       Int?              @map("deployed_by")
+  deployedBy         User?             @relation("DeploymentExecutor", fields: [deployedById], references: [id], onDelete: SetNull)
+  status             String            @default("Pending")
+  notes              String?           @db.LongText
+  rollbackLink       String?           @map("rollback_link") @db.Text
+  createdById        Int?              @map("created_by")
+  createdBy          User?             @relation("DeploymentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  isArchived         Boolean           @default(false) @map("is_archived")
+  archivedAt         DateTime?         @map("archived_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  @@unique([projectId, deployKey])
+  @@index([projectId, environment])
+  @@index([projectId, status])
+  @@index([projectSubmoduleId])
+  @@index([deployedById])
+  @@index([releaseId])
+  @@map("deployment_logs")
+}
+
+model ChangelogEntry {
+  id                 Int               @id @default(autoincrement())
+  projectId          Int               @map("project_id")
+  project            Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectSubmoduleId Int?              @map("project_submodule_id")
+  projectSubmodule   ProjectSubmodule? @relation(fields: [projectSubmoduleId], references: [id], onDelete: SetNull)
+  entryKey           String            @map("entry_key")
+  sequenceNumber     Int               @map("sequence_number")
+  version            String
+  releaseId          Int?              @map("release_id")
+  release            ProjectRelease?   @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  entryDate          DateTime          @default(now()) @map("entry_date")
+  changeType         String            @default("Added") @map("change_type")
+  visibility         String            @default("Public")
+  description        String            @db.LongText
+  createdById        Int?              @map("created_by")
+  createdBy          User?             @relation("ChangelogCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  isArchived         Boolean           @default(false) @map("is_archived")
+  archivedAt         DateTime?         @map("archived_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  @@unique([projectId, entryKey])
+  @@index([projectId, version])
+  @@index([projectId, changeType])
+  @@index([projectSubmoduleId])
+  @@index([releaseId])
+  @@map("changelog_entries")
+}
+
+// ─── CUSTOM MODULE BUILDER & ENTRIES ──────────────────────────────────────────
+
+model CustomModuleDefinition {
+  id               Int              @id @default(autoincrement())
+  projectId        Int              @map("project_id")
+  project          Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  submoduleId      Int              @unique @map("submodule_id")
+  submodule        ProjectSubmodule @relation(fields: [submoduleId], references: [id], onDelete: Cascade)
+  entryPrefix      String           @default("CM") @map("entry_prefix")
+  nextSequence     Int              @default(1) @map("next_sequence")
+  fieldsJson       String           @map("fields_json") @db.LongText
+  summaryCardsJson String           @map("summary_cards_json") @db.LongText
+  viewConfigJson   String?          @map("view_config_json") @db.Text
+  version          Int              @default(1)
+  updatedById      Int?             @map("updated_by")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  entries CustomModuleEntry[]
+
+  @@index([projectId])
+  @@map("custom_module_definitions")
+}
+
+model CustomModuleEntry {
+  id             Int                    @id @default(autoincrement())
+  projectId      Int                    @map("project_id")
+  submoduleId    Int                    @map("submodule_id")
+  definitionId   Int                    @map("definition_id")
+  definition     CustomModuleDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+  entryKey       String                 @map("entry_key")
+  sequenceNumber Int                    @map("sequence_number")
+  title          String?                @db.Text
+  dataJson       String                 @map("data_json") @db.LongText
+  isArchived     Boolean                @default(false) @map("is_archived")
+  archivedAt     DateTime?              @map("archived_at")
+  createdById    Int?                   @map("created_by")
+  createdBy      User?                  @relation("CustomEntryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById    Int?                   @map("updated_by")
+  updatedBy      User?                  @relation("CustomEntryUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime               @default(now()) @map("created_at")
+  updatedAt      DateTime               @updatedAt @map("updated_at")
+
+  @@unique([submoduleId, entryKey])
+  @@index([projectId, submoduleId, isArchived])
+  @@index([definitionId])
+  @@index([createdById])
+  @@map("custom_module_entries")
+}
+
 
 

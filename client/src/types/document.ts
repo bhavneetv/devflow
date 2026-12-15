@@ -210,6 +210,32 @@ export interface ProjectStorageOverview {
   };
   branches?: StorageBranchUsage[];
   modules?: StorageModuleUsage[];
+  projectRepositories?: Array<{
+    fullName: string;
+    owner: string;
+    repositoryName: string;
+    provider: string;
+    defaultBranch: string;
+    webUrl: string;
+    isStorageRepo: boolean;
+    gitRepoId?: number;
+    usedByModules: Array<{
+      submoduleId: number | null;
+      submoduleName: string;
+      moduleName: string;
+      kind: 'custom' | 'predefined';
+      usageLabel: string;
+    }>;
+  }>;
+  allModulesStorage?: Array<{
+    submoduleId: number;
+    submoduleName: string;
+    moduleName: string;
+    kind: 'custom' | 'predefined';
+    builtInKey?: string | null;
+    reposUsed: string[];
+    usageSummary: string;
+  }>;
 }
 
 export interface AccessibleStorageRepo {

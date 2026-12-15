@@ -1084,6 +1084,146 @@ projectModulesRouter.post('/:projectId/submodules/:submoduleId/duplicate', async
           },
         });
       }
+
+      const releases = await prisma.projectRelease.findMany({
+        where: { projectSubmoduleId: source.id, projectId },
+        include: { tasks: true },
+      });
+      for (const rel of releases) {
+        const maxRelSeq = await prisma.projectRelease.findFirst({
+          where: { projectId },
+          orderBy: { sequenceNumber: 'desc' },
+          select: { sequenceNumber: true },
+        });
+        const seq = (maxRelSeq?.sequenceNumber || 0) + 1;
+        await prisma.projectRelease.create({
+          data: {
+            projectId,
+            projectSubmoduleId: created.id,
+            releaseKey: `REL-${String(seq).padStart(3, '0')}`,
+            sequenceNumber: seq,
+            version: rel.version,
+            releaseDate: rel.releaseDate,
+            status: rel.status,
+            releaseNotes: rel.releaseNotes,
+            includedPrsJson: rel.includedPrsJson,
+            releaseManagerId: rel.releaseManagerId,
+            createdById: userId,
+            tasks: rel.tasks.length ? { create: rel.tasks.map((t) => ({ taskId: t.taskId })) } : undefined,
+          },
+        });
+      }
+
+      const deployments = await prisma.deploymentLog.findMany({
+        where: { projectSubmoduleId: source.id, projectId },
+      });
+      for (const dep of deployments) {
+        const maxDepSeq = await prisma.deploymentLog.findFirst({
+          where: { projectId },
+          orderBy: { sequenceNumber: 'desc' },
+          select: { sequenceNumber: true },
+        });
+        const seq = (maxDepSeq?.sequenceNumber || 0) + 1;
+        await prisma.deploymentLog.create({
+          data: {
+            projectId,
+            projectSubmoduleId: created.id,
+            deployKey: `DEP-${String(seq).padStart(3, '0')}`,
+            sequenceNumber: seq,
+            environment: dep.environment,
+            version: dep.version,
+            releaseId: dep.releaseId,
+            deployedAt: dep.deployedAt,
+            deployedById: dep.deployedById,
+            status: dep.status,
+            notes: dep.notes,
+            rollbackLink: dep.rollbackLink,
+            createdById: userId,
+          },
+        });
+      }
+
+      const changelogs = await prisma.changelogEntry.findMany({
+        where: { projectSubmoduleId: source.id, projectId },
+      });
+      for (const chg of changelogs) {
+        const maxChgSeq = await prisma.changelogEntry.findFirst({
+          where: { projectId },
+          orderBy: { sequenceNumber: 'desc' },
+          select: { sequenceNumber: true },
+        });
+        const seq = (maxChgSeq?.sequenceNumber || 0) + 1;
+        await prisma.changelogEntry.create({
+          data: {
+            projectId,
+            projectSubmoduleId: created.id,
+            entryKey: `CHG-${String(seq).padStart(3, '0')}`,
+            sequenceNumber: seq,
+            version: chg.version,
+            releaseId: chg.releaseId,
+            entryDate: chg.entryDate,
+            changeType: chg.changeType,
+            visibility: chg.visibility,
+            description: chg.description,
+            createdById: userId,
+          },
+        });
+      }
+      const customDef = await (prisma as any).customModuleDefinition.findUnique({
+        where: { submoduleId: source.id },
+        include: { entries: { orderBy: { sequenceNumber: 'asc' } } },
+      });
+      if (customDef) {
+        const copiedDef = await (prisma as any).customModuleDefinition.create({
+          data: {
+            projectId,
+            submoduleId: created.id,
+            entryPrefix: customDef.entryPrefix,
+            nextSequence: customDef.nextSequence,
+            fieldsJson: customDef.fieldsJson,
+            summaryCardsJson: customDef.summaryCardsJson,
+            viewConfigJson: customDef.viewConfigJson,
+            version: 1,
+            updatedById: userId,
+          },
+        });
+        for (const ce of customDef.entries || []) {
+          await (prisma as any).customModuleEntry.create({
+            data: {
+              projectId,
+              submoduleId: created.id,
+              definitionId: copiedDef.id,
+              entryKey: ce.entryKey,
+              sequenceNumber: ce.sequenceNumber,
+              title: ce.title,
+              dataJson: ce.dataJson,
+              isArchived: ce.isArchived,
+              archivedAt: ce.archivedAt,
+              createdById: ce.createdById ?? userId,
+              updatedById: ce.updatedById ?? userId,
+            },
+          });
+        }
+      }
+    } else if (copyMode !== 'clone' && !includeData && source.type === 'custom' && !source.builtInKey) {
+      const customDef = await (prisma as any).customModuleDefinition.findUnique({
+        where: { submoduleId: source.id },
+      });
+      if (customDef) {
+        await (prisma as any).customModuleDefinition.create({
+          data: {
+            projectId,
+            submoduleId: created.id,
+            entryPrefix: customDef.entryPrefix,
+            nextSequence: 1,
+            fieldsJson: customDef.fieldsJson,
+            summaryCardsJson: customDef.summaryCardsJson,
+            viewConfigJson: customDef.viewConfigJson,
+            version: 1,
+            updatedById: userId,
+          },
+        });
+      }
     }
 
     res.json({ success: true, data: created });
@@ -1150,7 +1290,7 @@ projectModulesRouter.post('/:projectId/modules/:moduleId/duplicate', async (req:
       if (copyMode === 'clone') {
         finalConfig = JSON.stringify({ copyMode: 'clone', targetSubmoduleId: sub.id });
       }
-      await prisma.projectSubmodule.create({
+      const duplicatedSub = await prisma.projectSubmodule.create({
         data: {
           projectId,
           moduleId: createdModule.id,
@@ -1165,6 +1305,26 @@ projectModulesRouter.post('/:projectId/modules/:moduleId/duplicate', async (req:
           createdById: userId,
         },
       });
+      if (copyMode !== 'clone' && sub.type === 'custom' && !sub.builtInKey) {
+        const subDef = await (prisma as any).customModuleDefinition.findUnique({
+          where: { submoduleId: sub.id },
+        });
+        if (subDef) {
+          await (prisma as any).customModuleDefinition.create({
+            data: {
+              projectId,
+              submoduleId: duplicatedSub.id,
+              entryPrefix: subDef.entryPrefix,
+              nextSequence: 1,
+              fieldsJson: subDef.fieldsJson,
+              summaryCardsJson: subDef.summaryCardsJson,
+              viewConfigJson: subDef.viewConfigJson,
+              version: 1,
+              updatedById: userId,
+            },
+          });
+        }
+      }
     }
 
     res.json({ success: true, data: createdModule });

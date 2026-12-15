@@ -11,9 +11,9 @@ import {
   CheckCircle2,
   CheckSquare,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Edit3,
   FileEdit,
   Flame,
@@ -40,8 +40,17 @@ import { useAccentTheme } from '../../../services/accentTheme.service';
 import { useToast } from '../../../context/ToastContext';
 import { confirmDeleteSwal } from '../../../lib/confirmAlert';
 import { AnimatedSelect, type SelectOption } from '../../../components/settings/AnimatedSelect';
+import {
+  ROWS_PER_PAGE_OPTIONS,
+  type RowsPerPageValue,
+  useRowsPerPageCookie,
+} from '../../../hooks/useRowsPerPageCookie';
 import { UserAvatar } from '../../../components/common/UserAvatar';
 import { CustomCheckbox } from '../../../components/common/CustomCheckbox';
+import {
+  RowActionsMenu,
+  createStandardRowActions,
+} from '../../../components/common/RowActionsMenu';
 import { TestingPageHeader } from '../../../components/testing/TestingPageHeader';
 import { useNavigation } from '../../../context/NavigationContext';
 import {
@@ -138,7 +147,7 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { projectModules } = useNavigation();
 
@@ -184,6 +193,8 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
   );
   const [filterDevTaskId, setFilterDevTaskId] = useState(searchParams.get('linkedDevTaskId') || '');
   const [includeArchived, setIncludeArchived] = useState(searchParams.get('archived') === '1');
+  const [page, setPage] = useState(1);
+  const { rowsPerPage, setRowsPerPage, numericLimit } = useRowsPerPageCookie('10');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   // Popover State: Icon-only Filter & Inbuilt Sort/Group Popovers
@@ -505,6 +516,19 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
     [groupBy]
   );
 
+  const totalPages =
+    numericLimit === Infinity ? 1 : Math.max(1, Math.ceil(cases.length / numericLimit));
+  const paginatedCases = useMemo(() => {
+    if (numericLimit === Infinity) return cases;
+    return cases.slice((page - 1) * numericLimit, page * numericLimit);
+  }, [cases, page, numericLimit]);
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(1);
+    }
+  }, [page, totalPages]);
+
   const groupedCases = useMemo(() => {
     if (groupBy === 'none') return null;
 
@@ -752,40 +776,38 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                 {formatTestingDate(tc.updatedAt)}
               </td>
               <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                <div className="inline-flex items-center gap-1">
-                  {permissions.canEditTestCases && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={async () => {
+                <RowActionsMenu
+                  accentColor={accentColor}
+                  ariaLabel={`Actions for ${tc.caseKey}`}
+                  items={createStandardRowActions({
+                    isArchived: tc.isArchived,
+                    onView: () => setDrawerCaseId(tc.id),
+                    onEdit: permissions.canEditTestCases
+                      ? async () => {
                           const detailRes = await testingService.getTestCaseDetail(projectId, tc.id);
                           if (detailRes.success && detailRes.data) {
                             setEditingCase(detailRes.data);
                             setModalOpen(true);
                           }
-                        }}
-                        title="Edit Test Case"
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const res = await testingService.duplicateTestCase(projectId, tc.id);
-                          if (res.success && res.data) {
-                            toast.success(`Duplicated as ${res.data.caseKey}`);
+                        }
+                      : undefined,
+                    onArchive: permissions.canArchiveRecords
+                      ? async () => {
+                          const res = await testingService.archiveTestCase(
+                            projectId,
+                            tc.id,
+                            !tc.isArchived
+                          );
+                          if (res.success) {
+                            toast.success(tc.isArchived ? 'Test case restored' : 'Test case archived');
                             void loadData();
+                          } else {
+                            toast.error(res.error || 'Failed to update archive status');
                           }
-                        }}
-                        title="Duplicate"
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                    </>
-                  )}
-                </div>
+                        }
+                      : undefined,
+                  })}
+                />
               </td>
             </tr>
           ))}
@@ -862,12 +884,12 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                 setEditingCase(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               <span>New Test Case</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-black/30 border border-white/20">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-black/40 text-white border border-white/20">
                 ⇧G
               </kbd>
             </button>
@@ -945,25 +967,42 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
           {/* Streamlined Toolbar: Search + Icon-Only Filter Button + Icon-Only Sort & Group Button + View Switcher + Refresh */}
           <div className="rounded-2xl bg-[#111216] border border-[#27272A] p-2.5 sm:p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              {/* Search Bar */}
-              <div className="flex-1 min-w-[200px] sm:min-w-[280px] relative">
-                <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search TC-001, title, steps, precondition..."
-                  className="w-full h-9 bg-[#0B0D12] border border-[#27272A] rounded-xl pl-9 pr-8 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 transition-colors"
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
+              {/* Left: Rows Per Page Select + Search Bar */}
+              <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+                <div className="w-[120px] shrink-0">
+                  <AnimatedSelect
+                    options={ROWS_PER_PAGE_OPTIONS}
+                    value={rowsPerPage}
+                    onChange={(val) => {
+                      setPage(1);
+                      setRowsPerPage(val as RowsPerPageValue);
+                    }}
+                    placeholder="Rows"
+                    accentColor={accentColor}
+                    dropdownMinWidth="w-[150px]"
+                  />
+                </div>
+
+                {/* Search Bar */}
+                <div className="flex-1 min-w-[160px] relative">
+                  <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search TC-001, title, steps, precondition..."
+                    className="w-full h-9 bg-[#0B0D12] border border-[#27272A] rounded-xl pl-9 pr-8 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 transition-colors"
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Action Buttons: Icon-Only Filter + Icon-Only Sort & Group + View Switcher + Refresh */}
@@ -990,8 +1029,8 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                     <ListFilter size={15} style={activeFilterCount > 0 ? { color: accentColor } : undefined} />
                     {activeFilterCount > 0 && (
                       <span
-                        className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold text-white flex items-center justify-center shadow-md border border-[#111216]"
-                        style={{ backgroundColor: accentColor }}
+                        className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold flex items-center justify-center shadow-md border border-[#111216]"
+                        style={{ backgroundColor: accentColor, color: contrastTextColor }}
                       >
                         {activeFilterCount}
                       </span>
@@ -1015,8 +1054,8 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                             <span className="font-semibold text-white">Filter Test Cases</span>
                             {activeFilterCount > 0 && (
                               <span
-                                className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold text-white"
-                                style={{ backgroundColor: accentColor }}
+                                className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold"
+                                style={{ backgroundColor: accentColor, color: contrastTextColor }}
                               >
                                 {activeFilterCount} active
                               </span>
@@ -1140,8 +1179,8 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setIsFilterOpen(false)}
-                            className="px-4 py-1.5 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-                            style={{ backgroundColor: accentColor }}
+                            className="px-4 py-1.5 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor }}
                           >
                             Apply
                           </button>
@@ -1419,7 +1458,34 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                   </button>
                 </div>
 
-                {/* ── 4. REFRESH BUTTON ──────────────────────────────────────── */}
+                {/* ── 4. ARCHIVE TOGGLE BUTTON ───────────────────────────────── */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setIncludeArchived((prev) => !prev);
+                  }}
+                  className="w-8 h-8 rounded-xl border flex items-center justify-center transition-colors cursor-pointer"
+                  style={
+                    includeArchived
+                      ? {
+                          backgroundColor: `${accentColor}1E`,
+                          borderColor: `${accentColor}66`,
+                          color: accentColor,
+                        }
+                      : {
+                          backgroundColor: '#161820',
+                          borderColor: '#27272A',
+                          color: '#A1A1AA',
+                        }
+                  }
+                  title={includeArchived ? 'Showing Archived Test Cases (Click to hide)' : 'Show Archived Test Cases'}
+                  aria-label="Toggle Archived Test Cases"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                </button>
+
+                {/* ── 5. REFRESH BUTTON ──────────────────────────────────────── */}
                 <button
                   type="button"
                   onClick={() => void loadData()}
@@ -1527,12 +1593,12 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
                     setEditingCase(null);
                     setModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-md hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Create Test Case</span>
-                  <kbd className="px-1 py-0.5 rounded text-[10px] font-mono bg-black/30 border border-white/20">
+                  <kbd className="px-1 py-0.5 rounded text-[10px] font-mono bg-black/40 text-white border border-white/20">
                     ⇧G
                   </kbd>
                 </button>
@@ -1610,11 +1676,45 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
           ) : viewMode === 'list' ? (
             /* ── FLAT LIST VIEW ───────────────────────────────────────────── */
             <div className="rounded-2xl bg-[#111216] border border-[#27272A] overflow-hidden shadow-sm">
-              {renderTableRows(cases)}
+              {renderTableRows(paginatedCases)}
             </div>
           ) : (
             /* ── FLAT CARDS VIEW ──────────────────────────────────── */
-            renderCardGrid(cases)
+            renderCardGrid(paginatedCases)
+          )}
+
+          {/* Pagination Footer */}
+          {!loading && cases.length > 0 && (
+            <div className="px-4 py-2.5 rounded-2xl border border-[#27272A] bg-[#111216] flex items-center justify-between text-xs text-zinc-400">
+              <span>
+                Showing <strong className="text-zinc-200">{paginatedCases.length}</strong> of{' '}
+                <strong className="text-zinc-200">{cases.length}</strong>{' '}
+                {cases.length === 1 ? 'test case' : 'test cases'}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded-lg border border-[#27272A] bg-[#0B0C10] hover:bg-white/[0.06] disabled:opacity-35 cursor-pointer"
+                  title="Previous page"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <span className="font-mono text-[11px] text-zinc-300">
+                  Page {page} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded-lg border border-[#27272A] bg-[#0B0C10] hover:bg-white/[0.06] disabled:opacity-35 cursor-pointer"
+                  title="Next page"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           )}
         </div>
 
@@ -1825,6 +1925,7 @@ export const TestCasesView: React.FC<TestCasesViewProps> = ({
           setDrawerCaseId(null);
           void loadData();
         }}
+        onStatusUpdated={() => void loadData()}
       />
     </div>
   );

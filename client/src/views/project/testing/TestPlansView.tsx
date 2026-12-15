@@ -84,7 +84,7 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
   const { id, submoduleId: routeSubId } = useParams<{ id: string; submoduleId?: string }>();
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { goToSubmodule } = useTestingNavigation(projectId);
 
@@ -422,8 +422,8 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               New Test Plan
@@ -484,8 +484,8 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Plus className="w-4 h-4" />
               Create First Plan
@@ -525,8 +525,8 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
                     <button
                       type="button"
                       onClick={() => openStartRunModal(plan)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white"
-                      style={{ backgroundColor: accentColor }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold"
+                      style={{ backgroundColor: accentColor, color: contrastTextColor }}
                     >
                       <PlayCircle className="w-3.5 h-3.5" />
                       Start Run
@@ -654,8 +654,8 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
                   <button
                     type="button"
                     onClick={() => openStartRunModal(planDetail)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white"
-                    style={{ backgroundColor: accentColor }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
                     Start Run
@@ -1089,8 +1089,8 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <Check className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : editingPlan ? 'Save Changes' : 'Create Test Plan'}
@@ -1167,8 +1167,8 @@ export const TestPlansView: React.FC<TestPlansViewProps> = ({
                 <button
                   type="submit"
                   disabled={startingRun}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   <PlayCircle className="w-3.5 h-3.5" />
                   {startingRun ? 'Starting...' : 'Create & Launch Run'}

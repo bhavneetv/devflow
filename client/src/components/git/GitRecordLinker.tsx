@@ -16,6 +16,7 @@ import { gitService } from '../../services/git.service';
 import { apiUrl } from '../../config/api';
 import { useToast } from '../../context/ToastContext';
 import { cn } from '../../lib/utils';
+import { useProjectGitAvailability } from '../../hooks/useProjectGitAvailability';
 import type { GitRecordLinkItem } from '../../types/git';
 
 export interface GitRecordLinkerProps {
@@ -42,6 +43,7 @@ export const GitRecordLinker: React.FC<GitRecordLinkerProps> = ({
   onLinksChanged,
 }) => {
   const { toast } = useToast();
+  const { loading: gitLoading, hasLinkedRepo } = useProjectGitAvailability(projectId);
   const [links, setLinks] = useState<GitRecordLinkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [isLinkingOpen, setIsLinkingOpen] = useState(false);
@@ -189,8 +191,10 @@ export const GitRecordLinker: React.FC<GitRecordLinkerProps> = ({
         </div>
         <button
           type="button"
+          disabled={!gitLoading && !hasLinkedRepo}
           onClick={() => setIsLinkingOpen(true)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors shadow-xs cursor-pointer"
+          title={!gitLoading && !hasLinkedRepo ? 'Link a Git repository first' : 'Link DevFlow item'}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-45 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
         >
           <Plus size={11} />
           <span>Link Item</span>

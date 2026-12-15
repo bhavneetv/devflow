@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Search, Check, X, Plus, Loader2, Lock } from 'lucide-react';
+import { getAccentContrastColor } from '../../services/accentTheme.service';
 
 export interface SelectOption {
   value: string;
@@ -45,7 +46,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   dropdownAlign = 'left',
   dropdownMinWidth = 'w-full sm:min-w-[270px]',
   dropdownPosition = 'auto',
-  hideSublabelInTrigger = false,
+  hideSublabelInTrigger = true,
   emptyMessage = 'No matching options found',
   footerAction,
   onCreateOption,
@@ -205,7 +206,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
               dropdownAlign === 'right' ? 'right-0' : 'left-0'
             } ${
               effectivePosition === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-            } z-[9985] p-2 bg-[#14161C]/98 backdrop-blur-xl border border-[#27272A] rounded-xl shadow-2xl overflow-hidden max-h-64 flex flex-col ${
+            } z-[9985] p-2 bg-[#14161C]/98 backdrop-blur-xl border border-[#27272A] rounded-xl shadow-2xl overflow-hidden max-h-72 flex flex-col ${
               dropdownMinWidth === 'w-full' ? 'w-full min-w-0 max-w-full' : (dropdownMinWidth || 'w-full sm:min-w-[270px]')
             }`}
           >
@@ -238,10 +239,12 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
             </div>
 
             {/* Options List */}
-            <div className="overflow-y-auto space-y-0.5 pr-1 scrollbar-thin scrollbar-thumb-zinc-700 max-h-64">
+            <div className="min-h-0 flex-1 overflow-y-auto space-y-0.5 pr-1 scrollbar-thin scrollbar-thumb-zinc-700 max-h-56">
               {filteredOptions.length === 0 && !canCreateInline ? (
                 <div className="py-4 px-2 text-center text-xs text-[#71717A]">
-                  {emptyMessage}
+                  {onCreateOption && !trimmedQuery
+                    ? 'No options found — type in search above to add new'
+                    : emptyMessage}
                 </div>
               ) : (
                 filteredOptions.map((opt, idx) => {
@@ -306,6 +309,11 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                     </React.Fragment>
                   );
                 })
+              )}
+              {onCreateOption && !trimmedQuery && filteredOptions.length > 0 && (
+                <div className="mt-1.5 pt-1.5 px-2.5 pb-1 border-t border-white/[0.06] text-[10.5px] text-zinc-500 text-center">
+                  Option not found? Type in search to add new
+                </div>
               )}
               {canCreateInline && (
                 <button
@@ -539,7 +547,7 @@ export const AnimatedMultiSelect: React.FC<AnimatedMultiSelectProps> = ({
               dropdownAlign === 'right' ? 'right-0' : 'left-0'
             } ${
               effectivePosition === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-            } z-[9985] p-2 bg-[#14161C]/98 backdrop-blur-xl border border-[#27272A] rounded-xl shadow-2xl overflow-hidden max-h-64 flex flex-col ${
+            } z-[9985] p-2 bg-[#14161C]/98 backdrop-blur-xl border border-[#27272A] rounded-xl shadow-2xl overflow-hidden max-h-72 flex flex-col ${
               dropdownMinWidth === 'w-full' ? 'w-full min-w-0 max-w-full' : (dropdownMinWidth || 'w-full sm:min-w-[270px]')
             }`}
           >
@@ -649,7 +657,7 @@ export const AnimatedMultiSelect: React.FC<AnimatedMultiSelectProps> = ({
                               ? {
                                   backgroundColor: accentColor,
                                   borderColor: accentColor,
-                                  color: '#FFFFFF',
+                                  color: getAccentContrastColor(accentColor),
                                 }
                               : {
                                   borderColor: '#3F3F46',
@@ -701,8 +709,8 @@ export const AnimatedMultiSelect: React.FC<AnimatedMultiSelectProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="px-2.5 py-1 rounded-lg text-white font-semibold cursor-pointer shadow-sm hover:brightness-110 active:scale-95 transition-all text-xs"
-                  style={{ backgroundColor: accentColor }}
+                  className="px-2.5 py-1 rounded-lg font-semibold cursor-pointer shadow-sm hover:brightness-110 active:scale-95 transition-all text-xs"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   Done
                 </button>

@@ -36,7 +36,7 @@ export const Header: React.FC = () => {
 
   const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toggleChat, unreadTotal, isOpen: isChatOpen } = useChat();
 
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -122,8 +122,8 @@ export const Header: React.FC = () => {
             </kbd>
             {unreadTotal > 0 && (
               <span
-                className="flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-white text-[9.5px] font-bold shadow-xs"
-                style={{ backgroundColor: accentColor }}
+                className="flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-bold shadow-xs"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 {unreadTotal > 99 ? '99+' : unreadTotal}
               </span>

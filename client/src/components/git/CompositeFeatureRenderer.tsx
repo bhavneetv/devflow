@@ -26,6 +26,9 @@ import { TestRunsView } from '../../views/project/testing/TestRunsView';
 import { DefectsView } from '../../views/project/testing/DefectsView';
 import { TestReportsView } from '../../views/project/testing/TestReportsView';
 import { TestingSettingsView } from '../../views/project/testing/TestingSettingsView';
+import { ReleasesView } from '../../views/project/releaseOps/ReleasesView';
+import { DeploymentLogsView } from '../../views/project/releaseOps/DeploymentLogsView';
+import { ChangelogView } from '../../views/project/releaseOps/ChangelogView';
 
 export interface CompositeFeatureRendererProps {
   projectId: number;
@@ -130,6 +133,17 @@ export const CompositeFeatureRenderer: React.FC<CompositeFeatureRendererProps> =
     }
     if (featKey === 'testing-settings') {
       return <TestingSettingsView projectId={projectId} />;
+    }
+
+    // Release Ops features
+    if (featKey === 'releases') {
+      return <ReleasesView projectId={projectId} submoduleId={submodule.id} title={getFeatureMeta(featKey).title} />;
+    }
+    if (featKey === 'deployment-log') {
+      return <DeploymentLogsView projectId={projectId} submoduleId={submodule.id} title={getFeatureMeta(featKey).title} />;
+    }
+    if (featKey === 'changelog') {
+      return <ChangelogView projectId={projectId} submoduleId={submodule.id} title={getFeatureMeta(featKey).title} />;
     }
 
     // 2. Documents

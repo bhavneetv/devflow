@@ -51,7 +51,7 @@ export const GitMergeRequestsView: React.FC<GitMergeRequestsViewProps> = ({
   initialFilter,
 }) => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [mergeRequests, setMergeRequests] = useState<GitNormalizedMR[]>([]);
@@ -441,10 +441,10 @@ export const GitMergeRequestsView: React.FC<GitMergeRequestsViewProps> = ({
                   className={cn(
                     'p-1.5 rounded-lg transition-all cursor-pointer',
                     viewMode === 'grid'
-                      ? 'text-black shadow-sm font-bold'
+                      ? 'shadow-sm font-bold'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   )}
-                  style={viewMode === 'grid' ? { backgroundColor: accentColor } : {}}
+                  style={viewMode === 'grid' ? { backgroundColor: accentColor, color: contrastTextColor } : {}}
                   title="Grid / Card view"
                 >
                   <LayoutGrid size={15} />
@@ -455,10 +455,10 @@ export const GitMergeRequestsView: React.FC<GitMergeRequestsViewProps> = ({
                   className={cn(
                     'p-1.5 rounded-lg transition-all cursor-pointer',
                     viewMode === 'list'
-                      ? 'text-black shadow-sm font-bold'
+                      ? 'shadow-sm font-bold'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   )}
-                  style={viewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                  style={viewMode === 'list' ? { backgroundColor: accentColor, color: contrastTextColor } : {}}
                   title="List view"
                 >
                   <List size={15} />
@@ -470,8 +470,8 @@ export const GitMergeRequestsView: React.FC<GitMergeRequestsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(true)}
-                  className="h-9 px-3 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
-                  style={{ backgroundColor: accentColor, boxShadow: `0 3px 12px ${accentColor}30` }}
+                  className="h-9 px-3 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 3px 12px ${accentColor}30` }}
                 >
                   <Plus size={14} strokeWidth={2.5} />
                   <span>New MR</span>
@@ -937,8 +937,8 @@ export const GitMergeRequestsView: React.FC<GitMergeRequestsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenDrawer(focusedMR)}
-                    className="w-full h-9 rounded-xl text-black font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer hover:brightness-110 active:scale-[0.98]"
-                    style={{ backgroundColor: accentColor }}
+                    className="w-full h-9 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer hover:brightness-110 active:scale-[0.98]"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     <FileCode size={13} />
                     <span>Inspect Full Diff & Reviews</span>

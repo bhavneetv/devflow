@@ -132,7 +132,7 @@ export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({
   showSidebar,
   onToggleSidebar,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [showNewDropdown, setShowNewDropdown] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSortGroupOpen, setIsSortGroupOpen] = useState(false);
@@ -304,8 +304,8 @@ export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({
               <ListFilter size={15} style={activeFilterCount > 0 ? { color: accentColor } : undefined} />
               {activeFilterCount > 0 && (
                 <span
-                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold text-white flex items-center justify-center shadow-md border border-[#111216]"
-                  style={{ backgroundColor: accentColor }}
+                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-mono font-bold flex items-center justify-center shadow-md border border-[#111216]"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {activeFilterCount}
                 </span>
@@ -328,8 +328,8 @@ export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({
                       <span className="font-semibold text-white">Filter Documents</span>
                       {activeFilterCount > 0 && (
                         <span
-                          className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold text-white shadow-sm"
-                          style={{ backgroundColor: accentColor }}
+                          className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold shadow-sm"
+                          style={{ backgroundColor: accentColor, color: contrastTextColor }}
                         >
                           {activeFilterCount} active
                         </span>
@@ -393,8 +393,8 @@ export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsFilterOpen(false)}
-                      className="px-4 py-1.5 rounded-xl text-xs font-semibold text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-                      style={{ backgroundColor: accentColor }}
+                      className="px-4 py-1.5 rounded-xl text-xs font-semibold shadow-md hover:brightness-110 transition-all cursor-pointer"
+                      style={{ backgroundColor: accentColor, color: contrastTextColor }}
                     >
                       Apply
                     </button>
@@ -664,9 +664,10 @@ export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({
             <button
               type="button"
               onClick={() => setShowNewDropdown(!showNewDropdown)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium text-[12px] text-white shadow-lg transition-all cursor-pointer hover:brightness-110"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium text-[12px] shadow-lg transition-all cursor-pointer hover:brightness-110"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 4px 14px -3px ${accentColor}66`,
               }}
             >

@@ -36,7 +36,7 @@ export const TestReportsView: React.FC<TestReportsViewProps> = ({
   const { id, submoduleId: routeSubId } = useParams<{ id: string; submoduleId?: string }>();
   const projectId = propProjectId || Number(id);
   const submoduleId = propSubmoduleId || (routeSubId ? Number(routeSubId) : undefined);
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const { toast } = useToast();
   const { goToSubmodule } = useTestingNavigation(projectId);
 
@@ -150,8 +150,8 @@ export const TestReportsView: React.FC<TestReportsViewProps> = ({
               type="button"
               disabled={exporting || !report}
               onClick={() => void handleExportCsv()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-lg"
-              style={{ backgroundColor: accentColor }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               <Download className="w-3.5 h-3.5" />
               {exporting ? 'Exporting...' : 'Export CSV'}

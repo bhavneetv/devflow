@@ -24,7 +24,7 @@ import { SettingsSectionNav, SettingsCategory } from '../components/settings/Set
 import { SettingsSection } from '../components/settings/SettingsSection';
 import { SettingsRow } from '../components/settings/SettingsRow';
 import { AccountSettingsLayout } from '../components/settings/AccountSettingsLayout';
-import { useAccentTheme } from '../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../services/accentTheme.service';
 import { useNavigation } from '../context/NavigationContext';
 import { QUICK_AVATAR_ICONS, MORE_AVATAR_ICONS, AVATAR_COLORS } from '../types/onboarding';
 import { cn } from '../lib/utils';
@@ -517,8 +517,8 @@ const InviteModal: React.FC<{
               <p className="text-[11px] text-zinc-500">The link expires in 7 days. The invited user must log in with this account.</p>
               <button
                 onClick={onClose}
-                className="w-full h-9 rounded-lg hover:brightness-110 text-[#0A0B10] text-[13px] font-semibold transition-all cursor-pointer shadow-md"
-                style={{ backgroundColor: accentColor, boxShadow: `0 3px 14px ${accentColor}30` }}
+                className="w-full h-9 rounded-lg hover:brightness-110 text-[13px] font-semibold transition-all cursor-pointer shadow-md"
+                style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 3px 14px ${accentColor}30` }}
               >
                 Done
               </button>
@@ -727,8 +727,8 @@ const InviteModal: React.FC<{
                 <button
                   onClick={handleSend}
                   disabled={!effectiveEmail || loading}
-                  className="flex-1 h-9 rounded-lg hover:brightness-110 text-[#0A0B10] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md cursor-pointer"
-                  style={{ backgroundColor: accentColor, boxShadow: `0 3px 14px ${accentColor}30` }}
+                  className="flex-1 h-9 rounded-lg hover:brightness-110 text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 3px 14px ${accentColor}30` }}
                 >
                   {loading ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
                   <span>{loading ? 'Sending...' : 'Save & Send Invitation'}</span>
@@ -961,8 +961,8 @@ const EditMemberModal: React.FC<{
                 <span>{getInitials(member.user.name)}</span>
                 {avatarType === 'initials' && (
                   <div
-                    className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-black text-[7px] font-bold shadow"
-                    style={{ backgroundColor: accentColor }}
+                    className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-bold shadow"
+                    style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                   >
                     ✓
                   </div>
@@ -996,8 +996,8 @@ const EditMemberModal: React.FC<{
                     <IconComponent size={15} strokeWidth={2.2} />
                     {isSelected && (
                       <div
-                        className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-black text-[7px] font-bold shadow"
-                        style={{ backgroundColor: accentColor }}
+                        className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-bold shadow"
+                        style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                       >
                         ✓
                       </div>
@@ -1029,8 +1029,8 @@ const EditMemberModal: React.FC<{
                   )}
                   {isCurrentMoreIcon && (
                     <div
-                      className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-black text-[7px] font-bold shadow"
-                      style={{ backgroundColor: accentColor }}
+                      className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-bold shadow"
+                      style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                     >
                       ✓
                     </div>
@@ -1077,10 +1077,10 @@ const EditMemberModal: React.FC<{
                               }}
                               className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                                 isSelected
-                                  ? 'text-black font-bold scale-105 shadow'
+                                  ? 'font-bold scale-105 shadow'
                                   : 'hover:bg-white/[0.08] text-zinc-300 hover:text-white'
                               }`}
-                              style={isSelected ? { backgroundColor: accentColor } : undefined}
+                              style={isSelected ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : undefined}
                               title={iconOpt.name}
                             >
                               <IconComponent size={14} />
@@ -1109,10 +1109,10 @@ const EditMemberModal: React.FC<{
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="flex-1 h-9 rounded-xl hover:brightness-110 text-[#0A0B10] text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: accentColor, boxShadow: `0 3px 14px ${accentColor}35` }}
+              className="flex-1 h-9 rounded-xl hover:brightness-110 text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 3px 14px ${accentColor}35` }}
             >
-              {isSaving ? <Loader2 size={14} className="animate-spin text-black" /> : <Check size={14} strokeWidth={2.5} />}
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} strokeWidth={2.5} />}
               <span>Save Changes</span>
             </button>
           </div>
@@ -1421,8 +1421,8 @@ const TeamSettingsPage: React.FC<{
               type="button"
               onClick={handleSave}
               disabled={isSaving || !name.trim()}
-              className="h-9 px-5 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: accentColor, boxShadow: `0 2px 14px ${accentColor}30` }}
+              className="h-9 px-5 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 2px 14px ${accentColor}30` }}
             >
               {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} strokeWidth={2.5} />}
               <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
@@ -1660,8 +1660,8 @@ const TeamSettingsPage: React.FC<{
                       <IconComponent size={16} strokeWidth={2.2} />
                       {isSelected && (
                         <div
-                          className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-black text-[8px] font-bold shadow"
-                          style={{ backgroundColor: accentColor }}
+                          className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold shadow"
+                          style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                         >
                           ✓
                         </div>
@@ -1693,8 +1693,8 @@ const TeamSettingsPage: React.FC<{
                     )}
                     {isCurrentMoreIcon && (
                       <div
-                        className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-black text-[8px] font-bold shadow"
-                        style={{ backgroundColor: accentColor }}
+                        className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold shadow"
+                        style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                       >
                         ✓
                       </div>
@@ -1741,10 +1741,10 @@ const TeamSettingsPage: React.FC<{
                                 }}
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                                   isSelected
-                                    ? 'text-black font-bold scale-105 shadow'
+                                    ? 'font-bold scale-105 shadow'
                                     : 'hover:bg-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
-                                style={isSelected ? { backgroundColor: accentColor } : undefined}
+                                style={isSelected ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : undefined}
                                 title={iconOpt.name}
                               >
                                 <IconComponent size={14} />
@@ -2146,9 +2146,10 @@ const TeamSettingsPage: React.FC<{
             <button
               type="submit"
               disabled={isSaving || !name.trim()}
-              className="px-5 py-2 rounded-lg text-black font-bold text-xs shadow-lg transition-all disabled:opacity-50 cursor-pointer hover:brightness-110 active:scale-[0.98] flex items-center gap-1.5"
+              className="px-5 py-2 rounded-lg font-bold text-xs shadow-lg transition-all disabled:opacity-50 cursor-pointer hover:brightness-110 active:scale-[0.98] flex items-center gap-1.5"
               style={{
                 backgroundColor: accentColor,
+                color: getAccentContrastColor(accentColor),
                 boxShadow: `0 4px 14px ${accentColor}40`,
               }}
             >
@@ -3341,8 +3342,9 @@ const TeamDetailsBox: React.FC<{
           )}
           <span
             className={`relative z-10 flex items-center gap-1.5 transition-colors duration-150 ${
-              activeTab === 'projects' ? 'text-black font-bold' : 'text-zinc-400 hover:text-zinc-200'
+              activeTab === 'projects' ? 'font-bold' : 'text-zinc-400 hover:text-zinc-200'
             }`}
+            style={activeTab === 'projects' ? { color: getAccentContrastColor(accentColor) } : undefined}
           >
             <FolderKanban size={13} />
             <span>Projects</span>
@@ -3366,8 +3368,9 @@ const TeamDetailsBox: React.FC<{
           )}
           <span
             className={`relative z-10 flex items-center gap-1.5 transition-colors duration-150 ${
-              activeTab === 'details' ? 'text-black font-bold' : 'text-zinc-400 hover:text-zinc-200'
+              activeTab === 'details' ? 'font-bold' : 'text-zinc-400 hover:text-zinc-200'
             }`}
+            style={activeTab === 'details' ? { color: getAccentContrastColor(accentColor) } : undefined}
           >
             <Info size={13} />
             <span>Details</span>
@@ -3818,8 +3821,9 @@ const TeamIndexRecentDetailsBox: React.FC<{
           )}
           <span
             className={`relative z-10 flex items-center gap-1.5 transition-colors duration-150 ${
-              activeTab === 'projects' ? 'text-black font-bold' : 'text-zinc-400 hover:text-zinc-200'
+              activeTab === 'projects' ? 'font-bold' : 'text-zinc-400 hover:text-zinc-200'
             }`}
+            style={activeTab === 'projects' ? { color: getAccentContrastColor(accentColor) } : undefined}
           >
             <FolderKanban size={13} />
             <span>Projects & Tasks</span>
@@ -3843,8 +3847,9 @@ const TeamIndexRecentDetailsBox: React.FC<{
           )}
           <span
             className={`relative z-10 flex items-center gap-1.5 transition-colors duration-150 ${
-              activeTab === 'teams' ? 'text-black font-bold' : 'text-zinc-400 hover:text-zinc-200'
+              activeTab === 'teams' ? 'font-bold' : 'text-zinc-400 hover:text-zinc-200'
             }`}
+            style={activeTab === 'teams' ? { color: getAccentContrastColor(accentColor) } : undefined}
           >
             <Users size={13} />
             <span>Recent Teams</span>
@@ -4661,8 +4666,8 @@ export const TeamView: React.FC = () => {
             action={
               <button
                 onClick={() => setShowCreateTeamModal(true)}
-                className="inline-flex items-center justify-center gap-2 h-10 px-6 rounded-xl hover:brightness-110 text-[#0A0B10] text-sm font-semibold transition-all shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer mx-auto"
-                style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+                className="inline-flex items-center justify-center gap-2 h-10 px-6 rounded-xl hover:brightness-110 text-sm font-semibold transition-all shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer mx-auto"
+                style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 4px 18px ${accentColor}35` }}
               >
                 <Plus size={16} strokeWidth={2.5} />
                 <span>Create your first team</span>
@@ -4762,8 +4767,8 @@ export const TeamView: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setShowCreateTeamModal(true)}
-                className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
-                style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+                className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
+                style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 4px 18px ${accentColor}35` }}
               >
                 <Plus size={16} strokeWidth={2.5} />
                 <span>New team</span>
@@ -4810,10 +4815,10 @@ export const TeamView: React.FC = () => {
                       onClick={() => setTeamsViewMode('grid')}
                       className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                         teamsViewMode === 'grid'
-                          ? 'text-black shadow-sm font-bold'
+                          ? 'shadow-sm font-bold'
                           : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                       }`}
-                      style={teamsViewMode === 'grid' ? { backgroundColor: accentColor } : {}}
+                      style={teamsViewMode === 'grid' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                       title="Grid / Card view"
                     >
                       <LayoutGrid size={15} />
@@ -4823,10 +4828,10 @@ export const TeamView: React.FC = () => {
                       onClick={() => setTeamsViewMode('list')}
                       className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                         teamsViewMode === 'list'
-                          ? 'text-black shadow-sm font-bold'
+                          ? 'shadow-sm font-bold'
                           : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                       }`}
-                      style={teamsViewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                      style={teamsViewMode === 'list' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                       title="List view"
                     >
                       <List size={15} />
@@ -4845,8 +4850,8 @@ export const TeamView: React.FC = () => {
                     action={
                       <button
                         onClick={() => setShowCreateTeamModal(true)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-black cursor-pointer shadow-md hover:brightness-110 active:scale-[0.98] transition-all"
-                        style={{ backgroundColor: accentColor }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer shadow-md hover:brightness-110 active:scale-[0.98] transition-all"
+                        style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                       >
                         <Plus size={14} />
                         <span>Create first team</span>
@@ -5188,8 +5193,8 @@ export const TeamView: React.FC = () => {
               {canInviteMembers && (
                 <button
                   onClick={() => setShowInviteModal(true)}
-                  className="flex items-center gap-1.5 h-8 px-3 rounded-lg hover:brightness-110 text-[#0A0B10] text-[12px] font-semibold transition-all shadow-sm cursor-pointer"
-                  style={{ backgroundColor: accentColor, boxShadow: `0 2px 10px ${accentColor}25` }}
+                  className="flex items-center gap-1.5 h-8 px-3 rounded-lg hover:brightness-110 text-[12px] font-semibold transition-all shadow-sm cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 2px 10px ${accentColor}25` }}
                 >
                   <UserPlus size={13} />
                   <span>Invite member</span>
@@ -5283,10 +5288,10 @@ export const TeamView: React.FC = () => {
                       onClick={() => setMembersViewMode('list')}
                       className={`p-1.5 rounded-md transition-all cursor-pointer ${
                         membersViewMode === 'list'
-                          ? 'text-black shadow-sm font-bold'
+                          ? 'shadow-sm font-bold'
                           : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                       }`}
-                      style={membersViewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                      style={membersViewMode === 'list' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                       title="List view"
                     >
                       <List size={14} />
@@ -5296,10 +5301,10 @@ export const TeamView: React.FC = () => {
                       onClick={() => setMembersViewMode('card')}
                       className={`p-1.5 rounded-md transition-all cursor-pointer ${
                         membersViewMode === 'card'
-                          ? 'text-black shadow-sm font-bold'
+                          ? 'shadow-sm font-bold'
                           : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                       }`}
-                      style={membersViewMode === 'card' ? { backgroundColor: accentColor } : {}}
+                      style={membersViewMode === 'card' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                       title="Card view"
                     >
                       <LayoutGrid size={14} />

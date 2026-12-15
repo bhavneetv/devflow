@@ -105,7 +105,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   showQuarterTab = true,
   dropUp,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [activePickerView, setActivePickerView] = useState<'days' | 'month' | 'quarter' | 'year'>('days');
   const [internalDropUp, setInternalDropUp] = useState(false);
@@ -537,13 +537,14 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                       onClick={() => handleSelectMonth(idx)}
                       className={`py-2 px-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer text-center ${
                         isCurMonth
-                          ? 'text-white font-bold shadow-md'
+                          ? 'font-bold shadow-md'
                           : 'text-zinc-300 hover:bg-white/[0.08] hover:text-white'
                       }`}
                       style={
                         isCurMonth
                           ? {
                               backgroundColor: accentColor,
+                              color: contrastTextColor,
                               boxShadow: `0 2px 8px ${accentColor}60`,
                             }
                           : undefined
@@ -627,13 +628,14 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                       onClick={() => handleSelectYear(y)}
                       className={`py-1.5 px-1 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer text-center ${
                         isCurYear
-                          ? 'text-white font-bold shadow-md'
+                          ? 'font-bold shadow-md'
                           : 'text-zinc-300 hover:bg-white/[0.08] hover:text-white'
                       }`}
                       style={
                         isCurYear
                           ? {
                               backgroundColor: accentColor,
+                              color: contrastTextColor,
                               boxShadow: `0 2px 8px ${accentColor}60`,
                             }
                           : undefined
@@ -681,7 +683,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                         onClick={() => handleSelectDay(dayNum)}
                         className={`h-7 w-7 rounded-lg text-xs font-mono font-medium flex items-center justify-center transition-all cursor-pointer ${
                           isSelected
-                            ? 'text-white font-bold shadow-md'
+                            ? 'font-bold shadow-md'
                             : today
                             ? 'text-white border border-zinc-500 hover:bg-zinc-800'
                             : 'text-zinc-300 hover:bg-white/[0.08] hover:text-white'
@@ -690,6 +692,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                           isSelected
                             ? {
                                 backgroundColor: accentColor,
+                                color: contrastTextColor,
                                 boxShadow: `0 2px 8px ${accentColor}60`,
                               }
                             : undefined

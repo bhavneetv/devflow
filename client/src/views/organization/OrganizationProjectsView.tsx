@@ -37,7 +37,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useOrganization } from '../../context/OrganizationContext';
-import { useAccentTheme } from '../../services/accentTheme.service';
+import { useAccentTheme, getAccentContrastColor } from '../../services/accentTheme.service';
 import { organizationService } from '../../services/organization.service';
 import { useNavigation } from '../../context/NavigationContext';
 import { useToast } from '../../context/ToastContext';
@@ -409,8 +409,8 @@ export const OrganizationProjectsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-[#0A0B10] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
-            style={{ backgroundColor: accentColor, boxShadow: `0 4px 18px ${accentColor}35` }}
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl hover:brightness-110 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
+            style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor), boxShadow: `0 4px 18px ${accentColor}35` }}
           >
             <Plus size={16} strokeWidth={2.5} />
             <span>Create project</span>
@@ -728,10 +728,10 @@ export const OrganizationProjectsView: React.FC = () => {
                     onClick={() => setViewMode('grid')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'grid'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'grid' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'grid' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="Grid card view"
                   >
                     <LayoutGrid size={15} />
@@ -741,10 +741,10 @@ export const OrganizationProjectsView: React.FC = () => {
                     onClick={() => setViewMode('list')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                       viewMode === 'list'
-                        ? 'text-black shadow-sm font-bold'
+                        ? 'shadow-sm font-bold'
                         : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                     }`}
-                    style={viewMode === 'list' ? { backgroundColor: accentColor } : {}}
+                    style={viewMode === 'list' ? { backgroundColor: accentColor, color: getAccentContrastColor(accentColor) } : {}}
                     title="List table view"
                   >
                     <ListIcon size={15} />
@@ -787,8 +787,8 @@ export const OrganizationProjectsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(true)}
-                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] shadow-md cursor-pointer hover:brightness-110"
-                  style={{ backgroundColor: accentColor }}
+                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-md cursor-pointer hover:brightness-110"
+                  style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                 >
                   <Plus size={14} />
                   <span>Initiate First Project</span>
@@ -1343,8 +1343,8 @@ export const OrganizationProjectsView: React.FC = () => {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
-                          style={{ backgroundColor: accentColor }}
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                          style={{ backgroundColor: accentColor, color: getAccentContrastColor(accentColor) }}
                         >
                           {lead.name.charAt(0).toUpperCase()}
                         </div>

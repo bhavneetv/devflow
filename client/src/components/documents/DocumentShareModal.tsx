@@ -41,7 +41,7 @@ export const DocumentShareModal: React.FC<DocumentShareModalProps> = ({
   onShareCreated,
   onShareRevoked,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [shareType, setShareType] = useState<'public' | 'internal'>('public');
   const [permission, setPermission] = useState<'view' | 'download'>('download');
   const [requirePassword, setRequirePassword] = useState(false);
@@ -222,8 +222,8 @@ export const DocumentShareModal: React.FC<DocumentShareModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy(shareUrl, 'generated')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#0A0B10] transition-all shrink-0 hover:brightness-110 cursor-pointer"
-                    style={{ backgroundColor: accentColor }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 hover:brightness-110 cursor-pointer"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {copiedId === 'generated' ? <Check size={14} /> : <Copy size={14} />}
                     <span>{copiedId === 'generated' ? 'Copied!' : 'Copy'}</span>
@@ -603,8 +603,8 @@ export const DocumentShareModal: React.FC<DocumentShareModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-[#0A0B10] transition-all shadow-sm disabled:opacity-50 hover:brightness-110 cursor-pointer"
-                    style={{ backgroundColor: accentColor }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-sm disabled:opacity-50 hover:brightness-110 cursor-pointer"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor }}
                   >
                     {isSubmitting ? (
                       <Loader2 size={13} className="animate-spin" />

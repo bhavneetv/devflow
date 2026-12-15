@@ -94,7 +94,7 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
   projectId,
   submoduleName,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor, isLightAccent } = useAccentTheme();
   const [activeTab, setActiveTab] = useState<DevTabKey>('overview');
 
   // Core data states
@@ -456,8 +456,8 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
         <button
           type="button"
           onClick={refreshEverything}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] cursor-pointer"
-          style={{ backgroundColor: accentColor }}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+          style={{ backgroundColor: accentColor, color: contrastTextColor }}
         >
           <RefreshCw size={13} />
           <span>Retry</span>
@@ -588,10 +588,10 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
                   className={cn(
                     'px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer',
                     isSelected
-                      ? 'text-[#0A0B10] font-semibold shadow-sm'
+                      ? 'font-semibold shadow-sm'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   )}
-                  style={isSelected ? { backgroundColor: accentColor } : undefined}
+                  style={isSelected ? { backgroundColor: accentColor, color: contrastTextColor } : undefined}
                 >
                   {preset.label}
                 </button>
@@ -711,12 +711,12 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
                   setTaskToEdit(null);
                   setIsTaskModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] cursor-pointer hover:brightness-110"
-                style={{ backgroundColor: accentColor }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer hover:brightness-110"
+                style={{ backgroundColor: accentColor, color: contrastTextColor }}
               >
                 <Plus size={14} />
                 <span>Create Task</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-black/15 text-[10px] font-mono font-bold">
+                <kbd className={cn('px-1.5 py-0.5 rounded text-[10px] font-mono font-bold', isLightAccent ? 'bg-black/15' : 'bg-black/25')}>
                   Shift+T
                 </kbd>
               </button>
@@ -814,15 +814,16 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
                 setTaskToEdit(null);
                 setIsTaskModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0A0B10] transition-all cursor-pointer hover:brightness-110"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer hover:brightness-110"
               style={{
                 backgroundColor: accentColor,
+                color: contrastTextColor,
                 boxShadow: `0 6px 18px -4px ${accentColor}55`,
               }}
             >
               <Plus size={14} />
               <span>Create Task</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-black/15 text-[10px] font-mono font-bold">
+              <kbd className={cn('px-1.5 py-0.5 rounded text-[10px] font-mono font-bold', isLightAccent ? 'bg-black/15' : 'bg-black/25')}>
                 Shift+T
               </kbd>
             </button>
@@ -856,8 +857,9 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
                   'relative z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap cursor-pointer text-[12px] select-none',
-                  isActive ? 'text-[#0A0B10]' : 'text-zinc-400 hover:text-zinc-200'
+                  !isActive && 'text-zinc-400 hover:text-zinc-200'
                 )}
+                style={isActive ? { color: contrastTextColor } : undefined}
               >
                 {isActive && (
                   <motion.div
@@ -870,14 +872,16 @@ export const DevelopmentManagementModule: React.FC<DevelopmentManagementModulePr
                     }}
                   />
                 )}
-                <Icon size={14} className={isActive ? 'text-[#0A0B10]' : 'text-zinc-500'} />
+                <Icon size={14} className={isActive ? undefined : 'text-zinc-500'} style={isActive ? { color: contrastTextColor } : undefined} />
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
                   <span
                     className={cn(
                       'text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold',
                       isActive
-                        ? 'bg-black/15 text-[#0A0B10]'
+                        ? isLightAccent
+                          ? 'bg-black/15'
+                          : 'bg-black/25'
                         : 'bg-zinc-800/90 text-zinc-400'
                     )}
                   >

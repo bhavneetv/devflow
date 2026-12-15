@@ -109,3 +109,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 1.5px solid #5E6AD2;
   outline-offset: 1px;
 }
+
+/* Remove browser native up/down spinner arrows from all number inputs */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

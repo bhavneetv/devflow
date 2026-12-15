@@ -101,7 +101,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
   const { currentOrganization } = useOrganization();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
 
   // Modal Step State: 1 = Team Identity, 2 = Add Members
   const [step, setStep] = useState<1 | 2>(1);
@@ -817,8 +817,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                           {teamInitials}
                           {avatarType === 'initials' && (
                             <div
-                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                              style={{ backgroundColor: accentColor }}
+                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               <Check size={8} strokeWidth={3} />
                             </div>
@@ -853,8 +853,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                               <IconComp size={14} strokeWidth={2.2} />
                               {isSelected && (
                                 <div
-                                  className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                                  style={{ backgroundColor: accentColor }}
+                                  className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                                 >
                                   <Check size={8} strokeWidth={3} />
                                 </div>
@@ -886,8 +886,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                           )}
                           {isCurrentMoreIcon && (
                             <div
-                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-white text-[7px] shadow"
-                              style={{ backgroundColor: accentColor }}
+                              className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                              style={{ backgroundColor: accentColor, color: contrastTextColor }}
                             >
                               <Check size={8} strokeWidth={3} />
                             </div>
@@ -1223,8 +1223,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                           <button
                             type="button"
                             onClick={() => handleAddMember()}
-                            className="h-[38px] w-full sm:w-[38px] rounded-lg font-semibold text-black hover:brightness-110 active:scale-95 shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                            style={{ backgroundColor: accentColor, boxShadow: `0 3px 12px ${accentColor}40` }}
+                            className="h-[38px] w-full sm:w-[38px] rounded-lg font-semibold hover:brightness-110 active:scale-95 shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                            style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 3px 12px ${accentColor}40` }}
                             title="Add member to team"
                           >
                             <span className="sm:hidden text-xs">Add</span>
@@ -1271,8 +1271,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                               >
                                 {renderMemberAvatar(member, 'w-7 h-7', 12)}
                                 <div
-                                  className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] text-zinc-950 shadow"
-                                  style={{ backgroundColor: accentColor }}
+                                  className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full flex items-center justify-center text-[7px] shadow"
+                                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                                 >
                                   <Palette size={6} strokeWidth={3} />
                                 </div>
@@ -1368,8 +1368,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                   <button
                     type="button"
                     onClick={handleProceedToStep2}
-                    className="h-9 px-4 rounded-xl text-xs font-semibold text-black hover:brightness-110 active:scale-[0.98] shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-                    style={{ backgroundColor: accentColor, boxShadow: `0 4px 14px ${accentColor}40` }}
+                    className="h-9 px-4 rounded-xl text-xs font-semibold hover:brightness-110 active:scale-[0.98] shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 4px 14px ${accentColor}40` }}
                   >
                     <span>Continue</span>
                     <ArrowRight size={13} strokeWidth={2.5} />
@@ -1379,12 +1379,12 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ onClose, onCre
                     type="button"
                     onClick={handleCreateTeamSubmit}
                     disabled={isSubmitting}
-                    className="h-9 px-4 rounded-xl text-xs font-semibold text-black hover:brightness-110 active:scale-[0.98] shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={{ backgroundColor: accentColor, boxShadow: `0 4px 14px ${accentColor}40` }}
+                    className="h-9 px-4 rounded-xl text-xs font-semibold hover:brightness-110 active:scale-[0.98] shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{ backgroundColor: accentColor, color: contrastTextColor, boxShadow: `0 4px 14px ${accentColor}40` }}
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 size={13} className="animate-spin text-black" />
+                        <Loader2 size={13} className="animate-spin" />
                         <span>Saving and sending invitations...</span>
                       </>
                     ) : (

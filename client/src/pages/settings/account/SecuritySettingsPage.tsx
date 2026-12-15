@@ -33,7 +33,7 @@ const SECURITY_CATEGORIES: SettingsCategory[] = [
 
 export const SecuritySettingsPage: React.FC = () => {
   const { toast } = useToast();
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [securitySettings, setSecuritySettings] = useState(() =>
     accountSettingsService.getSecuritySettings()
   );
@@ -265,9 +265,10 @@ export const SecuritySettingsPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="px-3.5 py-1.5 rounded-lg text-black font-semibold text-xs transition-colors"
+                    className="px-3.5 py-1.5 rounded-lg font-semibold text-xs transition-colors"
                     style={{
                       backgroundColor: accentColor,
+                      color: contrastTextColor,
                       boxShadow: `0 2px 10px ${accentColor}40`,
                     }}
                   >
@@ -471,9 +472,10 @@ export const SecuritySettingsPage: React.FC = () => {
                 type="button"
                 onClick={handleToggle2FA}
                 disabled={twoFactorLoading}
-                className="px-4 py-2 rounded-lg text-black font-semibold text-xs shadow-md"
+                className="px-4 py-2 rounded-lg font-semibold text-xs shadow-md"
                 style={{
                   backgroundColor: accentColor,
+                  color: contrastTextColor,
                   boxShadow: `0 4px 14px ${accentColor}40`,
                 }}
               >

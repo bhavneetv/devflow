@@ -41,7 +41,7 @@ export const DocumentSettingsModal: React.FC<DocumentSettingsModalProps> = ({
   onClose,
   onSettingsUpdated,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const [storage, setStorage] = useState<ProjectStorageOverview | null>(null);
   const [settings, setSettings] = useState<DocumentModuleSettings | null>(null);
   const [maxSizeMb, setMaxSizeMb] = useState(25);
@@ -463,8 +463,8 @@ export const DocumentSettingsModal: React.FC<DocumentSettingsModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-[#0A0B10] transition-all shadow-sm disabled:opacity-50 hover:brightness-110 cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-sm disabled:opacity-50 hover:brightness-110 cursor-pointer"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                   <span>Save Configuration</span>

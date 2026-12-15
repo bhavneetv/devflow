@@ -165,7 +165,7 @@ export const DevelopmentTaskModal: React.FC<DevelopmentTaskModalProps> = ({
   onSaved,
   onModulesUpdated,
 }) => {
-  const { accentColor } = useAccentTheme();
+  const { accentColor, contrastTextColor } = useAccentTheme();
   const isEdit = Boolean(taskToEdit);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -1076,8 +1076,8 @@ export const DevelopmentTaskModal: React.FC<DevelopmentTaskModalProps> = ({
                   type="button"
                   disabled={uploadingFiles || submitting}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-opacity shrink-0"
-                  style={{ backgroundColor: accentColor }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm disabled:opacity-50 transition-opacity shrink-0"
+                  style={{ backgroundColor: accentColor, color: contrastTextColor }}
                 >
                   {uploadingFiles ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -1182,8 +1182,8 @@ export const DevelopmentTaskModal: React.FC<DevelopmentTaskModalProps> = ({
               type="submit"
               form="dev-task-form"
               disabled={submitting || uploadingFiles}
-              className="px-5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-2 shadow-lg transition-all disabled:opacity-50"
-              style={{ backgroundColor: accentColor }}
+              className="px-5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 shadow-lg transition-all disabled:opacity-50"
+              style={{ backgroundColor: accentColor, color: contrastTextColor }}
             >
               {submitting && <Loader2 size={14} className="animate-spin" />}
               {isEdit ? 'Save Changes' : 'Create Task'}

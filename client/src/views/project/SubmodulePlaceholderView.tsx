@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Boxes,
   ArrowLeft,
@@ -8,9 +8,9 @@ import {
   Sparkles,
   Info,
   CircleDot,
-  Loader2,
   FolderKanban,
 } from 'lucide-react';
+import { TerminalModuleLoader } from '../../components/common/TerminalModuleLoader';
 import { useAccentTheme } from '../../services/accentTheme.service';
 import { useNavigation } from '../../context/NavigationContext';
 import { projectModuleService } from '../../services/projectModule.service';
@@ -34,6 +34,10 @@ import { TestRunsView } from './testing/TestRunsView';
 import { DefectsView } from './testing/DefectsView';
 import { TestReportsView } from './testing/TestReportsView';
 import { TestingSettingsView } from './testing/TestingSettingsView';
+import { ReleasesView } from './releaseOps/ReleasesView';
+import { DeploymentLogsView } from './releaseOps/DeploymentLogsView';
+import { ChangelogView } from './releaseOps/ChangelogView';
+import { CustomModuleWorkspace } from '../../components/customModule/entries/CustomModuleWorkspace';
 
 export const SubmodulePlaceholderView: React.FC = () => {
   const { id, submoduleId, moduleId } = useParams<{ id: string; submoduleId?: string; moduleId?: string }>();
@@ -41,9 +45,11 @@ export const SubmodulePlaceholderView: React.FC = () => {
   const subId = submoduleId ? parseInt(submoduleId, 10) : 0;
   const modId = moduleId ? parseInt(moduleId, 10) : 0;
 
-  const { accentColor } = useAccentTheme();
-  const { exitProjectMode, activeProject } = useNavigation();
+  const { accentColor, contrastTextColor } = useAccentTheme();
+  const { exitProjectMode, activeProject, projectModules } = useNavigation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const navState = location.state as { targetName?: string; targetModuleName?: string } | null;
 
   const [loading, setLoading] = useState(true);
   const [module, setModule] = useState<ProjectModule | null>(null);
@@ -51,6 +57,8 @@ export const SubmodulePlaceholderView: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
+    setModule(null);
+    setSubmodule(null);
     const fetchSubmoduleData = async () => {
       try {
         setLoading(true);
@@ -106,13 +114,21 @@ export const SubmodulePlaceholderView: React.FC = () => {
     }
   }, [submodule?.name, module?.name, activeProject?.title]);
 
+  const loadingTargetName = useMemo(() => {
+    if (submodule?.name) return submodule.name;
+    if (module?.name) return module.name;
+    if (navState?.targetName) return navState.targetName;
+    for (const m of projectModules || []) {
+      if (m.projectId && m.projectId !== projectId) continue;
+      if (modId && m.id === modId) return m.name;
+      const found = m.submodules?.find((s) => s.id === subId);
+      if (found) return found.name;
+    }
+    return projectModuleService.getCachedTargetName(projectId, modId, subId);
+  }, [submodule?.name, module?.name, navState?.targetName, projectModules, projectId, modId, subId]);
+
   if (loading) {
-    return (
-      <div className="p-12 text-center text-zinc-500 text-xs flex flex-col items-center justify-center gap-2">
-        <Loader2 size={18} className="animate-spin text-zinc-400" />
-        <span>Loading {isIndependent ? 'module' : 'submodule'}...</span>
-      </div>
-    );
+    return <TerminalModuleLoader name={loadingTargetName} accentColor={accentColor} />;
   }
 
   if (submodule && submodule.type === 'composite') {
@@ -174,6 +190,12 @@ export const SubmodulePlaceholderView: React.FC = () => {
       return <TestReportsView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
     } else if (key === 'testing-settings') {
       return <TestingSettingsView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
+    } else if (key === 'releases') {
+      return <ReleasesView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
+    } else if (key === 'deployment-log') {
+      return <DeploymentLogsView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
+    } else if (key === 'changelog') {
+      return <ChangelogView projectId={projectId} submoduleId={effectiveSubmoduleId} title={submodule.name} />;
     } else if (key === 'development' || key === 'development.management') {
       return (
         <div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-6">
@@ -208,6 +230,16 @@ export const SubmodulePlaceholderView: React.FC = () => {
         </div>
       );
     }
+  }
+
+  if (submodule && submodule.type === 'custom' && !submodule.builtInKey) {
+    return (
+      <CustomModuleWorkspace
+        projectId={projectId}
+        submodule={submodule}
+        parentModule={module}
+      />
+    );
   }
 
   const displayName = isIndependent ? module?.name : submodule?.name;
@@ -295,8 +327,8 @@ export const SubmodulePlaceholderView: React.FC = () => {
 
           <Link
             to={`/projects/${projectId}/settings/structure`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white shadow-sm transition-all"
-            style={{ backgroundColor: accentColor }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition-all"
+            style={{ backgroundColor: accentColor, color: contrastTextColor }}
           >
             <FolderTree size={13} />
             <span>Manage Project Structure</span>
